@@ -1,0 +1,19 @@
+{
+  "raw": {
+    "MAE_kN_per_mm": 2685.19649697269,
+    "MAPE_pct": 249.19476747649247,
+    "R2": -85.82465390322623
+  },
+  "smooth_2pass3": {
+    "MAE_kN_per_mm": 63.56336385914096,
+    "MAPE_pct": 7.888505049262528,
+    "R2": 0.9093860377947389
+  },
+  "isotonic_postpeak": {
+    "MAE_kN_per_mm": 1609.3492004045938,
+    "MAPE_pct": 146.66530391632085,
+    "R2": -31.32368522309219
+  },
+  "protocol": "isotonic_postpeak = running-min after peak; no GT tuning",
+  "verdict_notes": "If raw and isotonic both fail relative to smooth_2pass3, usable K_m,crit includes the inference smoother; H1 alone does not establish 7.89%."
+}

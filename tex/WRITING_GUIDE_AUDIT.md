@@ -137,14 +137,18 @@ Legend: **pass** / **revised** / **not applicable** / **blocked**.
 
 ## Scientific blockers
 
-**Reduced by computation (2026-12-21; Section `sec:newtrials`; frozen tables unchanged):**
-no-smoother \(\Kmcrit\) ablation; peak-aligned comparison; Ablation C with 20 draws;
-synthetic \(\Km\) recovery check; non-negative \(\Kmcrit\) screens (with \(n=5\) caveat);
-calibration-only envelope widen diagnostic; reduced-meso vs surrogate wall-clock.
+**Reduced by computation (Section `sec:newtrials`; frozen tables unchanged):**
+no-smoother / isotonic \(\Kmcrit\) post-processing; peak-aligned comparison;
+20-draw sample-efficiency; synthetic \(\Km\) recovery + bedding-zero check;
+non-negative \(\Kmcrit\) screens; envelope widen (mix F only); residual-scale
+post-peak test; reduced-meso vs surrogate wall-clock.
 
-**Still laboratory / geometry-resolved (not claimed closed):**
+**Still open scientifically (not Zone-1 blockers closed):**
+usable \(\Kmcrit\) depends on inference smoother; identified \(K_m\) bias remains;
+laboratory post-peak plateau remains after residual scaling.
+
+**Still laboratory / geometry-resolved:**
 controlled-\(K_m\) campaign; measured 3D meso-FEM / ABAQUS timings; experimental
-cylinder-versus-cube snap-back cross-validation; envelope that reaches nominal
-\(90\%\) held-out coverage without held-out tuning.
+cylinder-versus-cube snap-back cross-validation.
 
 Do not declare CAS Zone 1.

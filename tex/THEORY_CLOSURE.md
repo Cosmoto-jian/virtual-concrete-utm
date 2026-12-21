@@ -221,6 +221,8 @@ Recorded under `experiments/new_trials_20261221/results/` (weights MD5 unchanged
 | 6 Envelope widen | Cal-only widen \(1.4\): held coverage \(0.894\) at width \(50.1\) MPa; still below nominal \(90\%\) |
 | 7 Timing | Meso \(16.7\pm0.2\) ms; surrogate \(0.297\pm0.044\) ms; ratio \(\approx56\); not ABAQUS |
 
+**Fatal-three follow-up** (`experiments/fatal3_20261221/`): isotonic post-peak does not replace the smoother (MAPE 147%); bedding-zero does not remove \(K_m\) recovery bias; residual \(\alpha=0\) leaves held-out plateau. All three remain open or only partially reduced.
+
 **Still laboratory-only:** controlled-\(K_m\) campaign; measured 3D meso-FEM timings; experimental cylinder-versus-cube snap-back cross-validation.
 
 ---

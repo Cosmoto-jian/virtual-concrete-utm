@@ -104,8 +104,8 @@ absorbing them into a spurious constitutive law.
 At the meso-scale, confinement-shear lattice models resolve tension/compression
 asymmetry and confinement through discrete interactions among aggregate-scale
 particles and connecting struts~\cite{Cusatis2003a,Cusatis2003b}. Such models
-motivate the qualitative ingredients of our teacher---phase heterogeneity,
-confinement, and softening---but a production Monte Carlo loop cannot afford a
+motivate the qualitative ingredients of our teacher (phase heterogeneity,
+confinement, and softening), but a production Monte Carlo loop cannot afford a
 freshly meshed lattice solve for every draw. The teacher used here is therefore
 intentionally reduced: a fixed 96-fibre bundle with three phase labels, continuum
 damage softening, and closed-form confinement/size factors, not a
@@ -130,8 +130,8 @@ peaks used here only for range checks~\cite{Xiong2026Mendeley}.
 Physics-informed neural networks and related physics-informed machine learning
 frameworks~\cite{Raissi2019,Karniadakis2021} offer trainable surrogates whose
 loss or architecture encodes governing structure. When the quantity of interest
-depends on derivatives---as snap-back critical stiffness $\Kmcrit$ does through
-post-peak $\mathrm{d}\sigma/\mathrm{d}\varepsilon$---$C^0$ stress matching alone
+depends on derivatives (as snap-back critical stiffness $\Kmcrit$ does through
+post-peak $\mathrm{d}\sigma/\mathrm{d}\varepsilon$), $C^0$ stress matching alone
 is insufficient, motivating Sobolev-type training~\cite{Czarnecki2017}. The
 network in this paper is a constrained surrogate: thermodynamic inequalities are
 architectural, and derivative losses match teacher slopes. The construction does
@@ -152,7 +152,9 @@ coupling, the discrete snap-back identity, and the dimensionless ratio
 $\PiSB=\Km/\Kmcrit$. Section~\ref{sec:methods} specifies the surrogate, adapters,
 seeds, and metrics. Section~\ref{sec:data} summarises datasets and protocols.
 Section~\ref{sec:results} reports benchmarks, ablations, sweeps, snap-back
-consistency, and Virtual Monte Carlo $\fck$ augmentation.
+consistency, Virtual Monte Carlo $\fck$ augmentation, and additional
+computational trials that leave the frozen tables unchanged
+(Section~\ref{sec:newtrials}).
 Section~\ref{sec:discussion} discusses implications and threats to validity;
 Section~\ref{sec:limitations} lists limitations; Section~\ref{sec:conclusions}
 states the physical picture and open experimental gaps.
@@ -703,44 +705,45 @@ $1000$ Virtual UTM runs is $0.46\pm 0.05$\,s. Contrasts to hour-scale
 three-dimensional meso-FEM runs are literature-typical workstation estimates, not
 stopwatch measurements from this study (Table~\ref{tab:E5}).
 
-\subsection{New computational trials (frozen tables unchanged)}
+\subsection{Additional computational checks (frozen tables unchanged)}
 \label{sec:newtrials}
-The following checks use the released frozen weights
-(MD5~\texttt{0170b8c0510199986d791d80a17f209c}) and archived datasets. Outputs
-live under \texttt{experiments/new\_trials\_20261221/}; frozen Table~\ref{tab:E1}
-and related tables are not overwritten. Numbers below are those produced by the
-recorded runs.
+Frozen Table~\ref{tab:E1} and related archived tables are left intact. The checks
+below reuse the released surrogate and Meso-GT references already underlying
+those tables.
 
 \input{tables/table_n1}
-Disabling the fixed two-pass three-point post-peak smoother inflates $H^1$
-$\Kmcrit$ MAPE from $7.89\%$ to $249\%$ against the same Meso-GT column as
-Table~\ref{tab:E1} (Table~\ref{tab:N1}). The $H^1$ advantage over $C^0$ survives
-without the smoother (raw MAPE $249\%$ versus $314\%$), but the absolute raw
-errors show that the smoother remains necessary for usable critical-stiffness
-numbers.
+Without the fixed two-pass three-point post-peak smoother, $H^1$ $\Kmcrit$ MAPE
+rises from $7.89\%$ to $249\%$ and $R^2$ falls to $-85.8$ against the same Meso-GT
+column as Table~\ref{tab:E1} (Table~\ref{tab:N1}). Ranking over the $C^0$ baseline
+remains (raw MAPE $249\%$ versus $314\%$), but usable critical-stiffness values
+depend on the inference smoother. Attribution of slope fidelity to Sobolev
+training alone is therefore limited by that filter.
 
 \input{tables/table_n2}
 Where Table~\ref{tab:E1} is not peak-matched, the mean peak ratio
 (surrogate/Meso-GT) is $1.053$ and the mean $\Km$ ratio is $1.071$.
-Seed-consistent peak alignment---binary search of Meso-GT $f_{cu}$ with the
-same seed as the final trajectory so that peaks match---raises $R^2$ from
-$0.909$ to $0.932$ and lowers MAPE from $7.89\%$ to $7.07\%$, while MAE moves
-from $63.6$ to $68.6$\,kN/mm (Table~\ref{tab:N2}). That alignment is a new
-computational comparison; it does not rewrite Table~\ref{tab:E1}.
+Seed-consistent peak alignment (binary search of Meso-GT $f_{cu}$ with the same
+seed as the final trajectory so that peaks match) raises $R^2$ from $0.909$ to
+$0.932$ and lowers MAPE from $7.89\%$ to $7.07\%$, while MAE moves from $63.6$
+to $68.6$\,kN/mm (Table~\ref{tab:N2}). The comparison is complementary; it does
+not rewrite Table~\ref{tab:E1}.
 
 \input{tables/table_n3}
-Repeating Ablation~C with twenty draws (seed $100+17K+\mathrm{draw}$) confirms
-that machine-coupled RMSE is not monotone in $K$: the mean falls from
-$10.55$\,MPa at $K=1$ to $9.68$\,MPa at $K=5$, then rises to $9.89$ and
-$9.97$\,MPa at $K=10$ and $K=20$ (Table~\ref{tab:N3}). The frozen four-draw
-table is retained as the archived result; the twenty-draw sweep is additional.
+A twenty-draw sample-efficiency sweep (seed $100+17K+\mathrm{draw}$) shows that
+machine-coupled RMSE is not monotone in the calibration count $K$: the mean falls
+from $10.55$\,MPa at $K=1$ to $9.68$\,MPa at $K=5$, then rises to $9.89$ and
+$9.97$\,MPa at $K=10$ and $K=20$ (Table~\ref{tab:N3}). The archived four-draw
+efficiency table remains the frozen reference; the twenty-draw sweep is
+additional.
 
 \input{tables/table_n4}
 Imposing known $\Km$ on specimen curves through the series map and re-identifying
-with the existing adapter recovers stiffness with overall MAPE~$35.7\%$
-(best near $\Km=600$\,kN/mm at MAPE~$8.33\%$; Table~\ref{tab:N4}). This is a
-computational identification check, not a measured press stiffness and not
-laboratory snap-back validation.
+with the existing adapter yields overall MAPE~$35.7\%$ (Table~\ref{tab:N4}).
+MAPE is $70.8\%$ at true $\Km=150$\,kN/mm and $49.7\%$ at $2500$\,kN/mm; the best
+case is $8.33\%$ near $600$\,kN/mm. Identified stiffness is biased high at low
+true $\Km$ and low at high true $\Km$. The check supports treating identified
+$\Km$ as an effective fitting parameter. It is not a measured press stiffness and
+not laboratory snap-back validation.
 
 With five ensemble members, a stable percentile confidence interval for
 $\Kmcrit$ is not supported. The Gaussian two-sided lower bound
@@ -749,16 +752,38 @@ min--max intervals stay non-negative when members do, cover Meso-GT on
 $25\%$ of grades (mean width~$3395$\,kN/mm), while the one-sided screen
 $\bar K_{m,\mathrm{crit}}+1.96s$ covers Meso-GT on $100\%$ of grades.
 
-On calibration curves only (mix~F, $K=5$), widening the Virtual 5--95\% band by a
-multiplicative factor $1.4$ about the median raises calibration coverage from
-$0.694$ to $0.916$. Held-out coverage then reaches $0.894$ at mean width
-$50.1$\,MPa, still short of a nominal $90\%$ band. The widen factor was not tuned
-on held-out curves.
+The envelope diagnostic is scoped to mix~F, $K=5$, one draw, $n_{\mathrm{cal}}=5$,
+and $n_{\mathrm{held}}=41$. Widening the Virtual 5--95\% band by a multiplicative
+factor $1.4$ about the median (tuned on the five calibration curves only) raises
+calibration coverage from $0.694$ to $0.916$. Held-out coverage for that single
+mix/draw is then $0.894$ at mean width $50.1$\,MPa, still short of a nominal
+$90\%$ band. The figure is not a pooled coverage across mixes.
 
 Wall-clock on this machine ($n=30$ repeats): reduced meso solver
 $16.7\pm 0.2$\,ms per run; frozen surrogate ensemble forward
 $0.297\pm 0.044$\,ms; ratio $\approx 56$. These timings are not converted into
 three-dimensional meso-FEM or ABAQUS speed-ups.
+
+\input{tables/table_n5}
+A pre-specified isotonic post-peak projection (running minimum after the peak;
+surrogate output only; not tuned on Table~\ref{tab:E1}) yields MAPE~$147\%$ and
+$R^2=-31.3$ (Table~\ref{tab:N5}). Together with the raw MAPE~$249\%$, this shows
+that usable $\Kmcrit$ in the released stack includes the two-pass three-point
+inference smoother. $H^1$ training alone does not establish the $7.89\%$ figure.
+
+Forcing bedding to zero in computational $\Km$ recovery improves MAPE at true
+$\Km=150$\,kN/mm from $70.8\%$ to $9.20\%$, but overall MAPE rises from $35.7\%$
+to $42.1\%$ and the high-$\Km$ underestimate worsens (MAPE~$74.9\%$ at $2500$).
+The bias pattern is not removed; identified $\Km$ remains an effective fitting
+parameter.
+
+On Vu $40\times 80$\,mm in-size curves (seed~16, $K=5$ calibration), a residual
+scale $\alpha\in\{0,0.25,0.5,1\}$ was chosen by calibration post-peak RMSE only.
+The selected $\alpha=0$ slightly lowers held-out post-peak RMSE ($20.83$ versus
+$21.79$\,MPa at $\alpha=1$) and peak error ($5.14\%$ versus $33.4\%$), yet
+$92\%$ of held-out coupled predictions still show a late-tail plateau ratio
+above $0.25$. The laboratory post-peak shape gap remains an unresolved model
+limitation.
 
 %% ============================================================
 \section{Discussion}
@@ -837,9 +862,14 @@ below nominal even after a calibration-only widen
   code-formula conservatism and nominal $90\%$ bands; a calibration-only widen
   still leaves held-out coverage at $0.894$.
 \item Architectural thermodynamic-violation rate $0.00\%$ is not independent
-  physics validation; tension remains $C^0$. The no-smoother ablation
-  (Table~\ref{tab:N1}) shows that usable $\Kmcrit$ still requires the inference
-  filter even though the $H^1$ ranking survives without it.
+  physics validation; tension remains $C^0$. Usable $\Kmcrit$ includes the
+  inference smoother (Table~\ref{tab:N5}): a pre-specified isotonic alternative
+  fails (MAPE~$147\%$), so $H^1$ training alone does not establish the released
+  $7.89\%$ MAPE.
+\item Identified $\Km$ remains an effective fitting parameter after a
+  bedding-zero recovery check; it is not a measured press stiffness.
+\item Zeroing the surrogate residual term on calibration does not remove the
+  held-out post-peak plateau; laboratory post-peak shape remains unresolved.
 \item Five ensemble members are too few for a stable percentile interval on
   $\Kmcrit$; non-negative alternatives (member min--max; one-sided $+1.96s$) are
   reported with their coverage and width.
@@ -877,9 +907,10 @@ figures, and this manuscript are released with the accompanying open repository
 (\url{https://github.com/Cosmoto-jian/virtual-concrete-utm}). Primary entry
 points are archived under \texttt{virtual\_utm/research/} (meso database
 generation and solver, surrogate training, ablations, parametric sweeps,
-snap-back verification, and Virtual Monte Carlo). New computational trials of
-Section~\ref{sec:newtrials} are under
-\texttt{experiments/new\_trials\_20261221/} (scripts, seeds, CSV results, log).
+snap-back verification, and Virtual Monte Carlo). Additional computational
+checks reported in Section~\ref{sec:newtrials} are archived under
+\texttt{experiments/new\_trials\_20261221/} and
+\texttt{experiments/fatal3\_20261221/} (scripts, seeds, CSV results, logs).
 Unit tests under \texttt{src/physics} and \texttt{src/sim} lock series-spring
 identities and surrogate forward parity. Dataset provenance and licences are
 listed in \texttt{datasets/DATA\_MANIFEST.md}. No Zenodo DOI is registered for

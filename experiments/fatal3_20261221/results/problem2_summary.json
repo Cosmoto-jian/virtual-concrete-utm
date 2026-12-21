@@ -1,0 +1,103 @@
+{
+  "diagnosis": {
+    "init_split": "gap*0.55 -> eps_bedding, gap*0.45 -> frame compliance",
+    "archived_by_true_Km": {
+      "150.0": {
+        "mean_identified": 256.2040937588866,
+        "mean_bias": 106.2040937588866,
+        "MAPE": 70.80272917259106,
+        "bias_sign": "high"
+      },
+      "300.0": {
+        "mean_identified": 396.1674418052406,
+        "mean_bias": 96.16744180524067,
+        "MAPE": 32.055813935080224,
+        "bias_sign": "high"
+      },
+      "600.0": {
+        "mean_identified": 550.0297657128322,
+        "mean_bias": -49.97023428716791,
+        "MAPE": 8.328372381194653,
+        "bias_sign": "low"
+      },
+      "1200.0": {
+        "mean_identified": 986.107073878475,
+        "mean_bias": -213.8929261215249,
+        "MAPE": 17.824410510127073,
+        "bias_sign": "low"
+      },
+      "2500.0": {
+        "mean_identified": 1256.6998006368358,
+        "mean_bias": -1243.3001993631642,
+        "MAPE": 49.73200797452658,
+        "bias_sign": "low"
+      }
+    },
+    "pattern": "overestimate at low true Km; underestimate at high true Km",
+    "note": "bedding absorbs part of LVDT gap, pulling identified Km away from extremes"
+  },
+  "protocols": {
+    "baseline_55_45": {
+      "overall_MAE": 341.90697906719686,
+      "overall_MAPE": 35.748666794703915,
+      "by_true_Km": {
+        "150.0": {
+          "mean_identified": 256.2040937588866,
+          "MAE": 106.2040937588866,
+          "MAPE": 70.80272917259106
+        },
+        "300.0": {
+          "mean_identified": 396.1674418052406,
+          "MAE": 96.16744180524067,
+          "MAPE": 32.055813935080224
+        },
+        "600.0": {
+          "mean_identified": 550.0297657128322,
+          "MAE": 49.97023428716791,
+          "MAPE": 8.328372381194653
+        },
+        "1200.0": {
+          "mean_identified": 986.107073878475,
+          "MAE": 213.8929261215249,
+          "MAPE": 17.824410510127073
+        },
+        "2500.0": {
+          "mean_identified": 1256.6998006368358,
+          "MAE": 1243.3001993631642,
+          "MAPE": 49.73200797452658
+        }
+      }
+    },
+    "bedding_zero": {
+      "overall_MAE": 586.1583648415459,
+      "overall_MAPE": 42.14524955163541,
+      "by_true_Km": {
+        "150.0": {
+          "mean_identified": 136.2040937588866,
+          "MAE": 13.795906241113409,
+          "MAPE": 9.197270827408937
+        },
+        "300.0": {
+          "mean_identified": 228.16744180524066,
+          "MAE": 71.83255819475933,
+          "MAPE": 23.944186064919776
+        },
+        "600.0": {
+          "mean_identified": 340.02976571283205,
+          "MAE": 259.97023428716795,
+          "MAPE": 43.328372381194654
+        },
+        "1200.0": {
+          "mean_identified": 488.10707387847503,
+          "MAE": 711.8929261215249,
+          "MAPE": 59.32441051012707
+        },
+        "2500.0": {
+          "mean_identified": 626.6998006368357,
+          "MAE": 1873.3001993631642,
+          "MAPE": 74.93200797452657
+        }
+      }
+    }
+  }
+}

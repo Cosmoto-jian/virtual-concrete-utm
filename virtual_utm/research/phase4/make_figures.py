@@ -118,7 +118,7 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         ax = ax_row[0]
         ax.fill_between(eps, pred["sigma_low"], pred["sigma_high"], color=C["band"], alpha=0.35, label="95% UQ", linewidth=0)
         ax.plot(eps, gt, color=C["gt"], lw=1.8, label="Meso-GT (reduced solver)")
-        ax.plot(eps, pred["sigma"], color=C["pinn"], lw=1.6, label="Constrained surrogate (5×)")
+        ax.plot(eps, pred["sigma"], color=C["pinn"], lw=1.6, label="Constrained surrogate (ensemble mean)")
         # analytical from raw if present
         if "analytical_sigma" in raw_t:
             ea = np.asarray(raw_t["eps"], dtype=float)
@@ -137,14 +137,13 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         lim = max(float(np.max(gt)), float(np.max(pred["sigma"]))) * 1.05
         ax2.plot([0, lim], [0, lim], color="0.4", lw=1.0, ls="--")
         ax2.set_xlabel("Meso-GT stress (MPa)")
-        ax2.set_ylabel("PINN stress (MPa)")
+        ax2.set_ylabel("Ensemble-mean stress (MPa)")
         ax2.set_title(f"{tags[1]} {title} parity")
         ax2.set_xlim(0, lim)
         ax2.set_ylim(0, lim)
         ax2.set_aspect("equal", adjustable="box")
         ax2.grid(True, alpha=0.25)
 
-    fig.suptitle(r"Constrained $H^1$ surrogate vs reduced Meso-GT (held-out trajectories)", fontweight="bold", y=1.01)
     fig.tight_layout()
     save(fig, "fig1_synthetic_benchmark")
 
@@ -225,9 +224,8 @@ def fig2_sim2real(comp_m, comp_T, tens_m, tens_T, lab, adapters):
     ax.grid(True, alpha=0.25)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.08))
-    fig.suptitle("Real-Data Sim-to-Real Blind Curves", fontweight="bold", y=1.16)
-    fig.tight_layout()
+    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     save(fig, "fig2_sim2real_curves")
 
 

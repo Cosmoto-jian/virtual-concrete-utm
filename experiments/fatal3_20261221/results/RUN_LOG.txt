@@ -1,0 +1,128 @@
+Frozen weights MD5: 0170b8c0510199986d791d80a17f209c
+=== Problem 1: smoother separation + isotonic alternative ===
+Problem1: {"raw": {"MAE_kN_per_mm": 2685.19649697269, "MAPE_pct": 249.19476747649247, "R2": -85.82465390322623}, "smooth_2pass3": {"MAE_kN_per_mm": 234.10212599088135, "MAPE_pct": 18.77505473399226, "R2": 0.09097696861612614}, "isotonic_postpeak": {"MAE_kN_per_mm": 1609.3492004045938, "MAPE_pct": 146.66530391632085, "R2": -31.32368522309219}, "protocol": "isotonic_postpeak = running-min after peak; no GT tuning", "verdict_notes": "If raw and isotonic both fail relative to smooth_2pass3, usable K_m,crit includes the inference smoother; H1 alone does not establish 7.89%."}
+=== Problem 2: K_m recovery bias diagnosis + bedding_zero ===
+Problem2: {
+  "protocols": {
+    "baseline_55_45": {
+      "overall_MAE": 341.90697906719686,
+      "overall_MAPE": 35.748666794703915,
+      "by_true_Km": {
+        "150.0": {
+          "mean_identified": 256.2040937588866,
+          "MAE": 106.2040937588866,
+          "MAPE": 70.80272917259106
+        },
+        "300.0": {
+          "mean_identified": 396.1674418052406,
+          "MAE": 96.16744180524067,
+          "MAPE": 32.055813935080224
+        },
+        "600.0": {
+          "mean_identified": 550.0297657128322,
+          "MAE": 49.97023428716791,
+          "MAPE": 8.328372381194653
+        },
+        "1200.0": {
+          "mean_identified": 986.107073878475,
+          "MAE": 213.8929261215249,
+          "MAPE": 17.824410510127073
+        },
+        "2500.0": {
+          "mean_identified": 1256.6998006368358,
+          "MAE": 1243.3001993631642,
+          "MAPE": 49.73200797452658
+        }
+      }
+    },
+    "bedding_zero": {
+      "overall_MAE": 586.1583648415459,
+      "overall_MAPE": 42.14524955163541,
+      "by_true_Km": {
+        "150.0": {
+          "mean_identified": 136.2040937588866,
+          "MAE": 13.795906241113409,
+          "MAPE": 9.197270827408937
+        },
+        "300.0": {
+          "mean_identified": 228.16744180524066,
+          "MAE": 71.83255819475933,
+          "MAPE": 23.944186064919776
+        },
+        "600.0": {
+          "mean_identified": 340.02976571283205,
+          "MAE": 259.97023428716795,
+          "MAPE": 43.328372381194654
+        },
+        "1200.0": {
+          "mean_identified": 488.10707387847503,
+          "MAE": 711.8929261215249,
+          "MAPE": 59.32441051012707
+        },
+        "2500.0": {
+          "mean_identified": 626.6998006368357,
+          "MAE": 1873.3001993631642,
+          "MAPE": 74.93200797452657
+        }
+      }
+    }
+  }
+}
+=== Problem 3: residual-scale post-peak plateau test ===
+Problem3: {
+  "n_cal": 5,
+  "n_held": 13,
+  "seed_split": 16,
+  "alphas": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "cal_scores": [
+    {
+      "alpha": 0.0,
+      "cal_rmse_postpeak_mean": 19.4401440909713,
+      "cal_rmse_full_mean": 12.328636465471131,
+      "cal_peak_err_pct_mean": 5.160010228063909,
+      "cal_plateau_ratio_mean": 0.4649380272888017
+    },
+    {
+      "alpha": 0.25,
+      "cal_rmse_postpeak_mean": 19.7955336474732,
+      "cal_rmse_full_mean": 12.178144947267702,
+      "cal_peak_err_pct_mean": 5.324978715234956,
+      "cal_plateau_ratio_mean": 0.46970288972431734
+    },
+    {
+      "alpha": 0.5,
+      "cal_rmse_postpeak_mean": 20.196646236437275,
+      "cal_rmse_full_mean": 12.002569615612112,
+      "cal_peak_err_pct_mean": 6.037556340071452,
+      "cal_plateau_ratio_mean": 0.48009501434223034
+    },
+    {
+      "alpha": 1.0,
+      "cal_rmse_postpeak_mean": 20.577764257888337,
+      "cal_rmse_full_mean": 14.97114280270604,
+      "cal_peak_err_pct_mean": 34.57249363791193,
+      "cal_plateau_ratio_mean": 0.46750059878906214
+    }
+  ],
+  "alpha_star_cal_only": 0.0,
+  "held_alpha_star": {
+    "rmse_full_mean": 13.6761209227669,
+    "rmse_postpeak_mean": 20.831247617113586,
+    "peak_err_pct_mean": 5.136644017678828,
+    "plateau_ratio_mean": 0.34353367013608455,
+    "fraction_plateau_gt_0p25": 0.9230769230769231
+  },
+  "held_alpha_1": {
+    "rmse_full_mean": 14.503168634814024,
+    "rmse_postpeak_mean": 21.78872623791492,
+    "peak_err_pct_mean": 33.4354588342153,
+    "plateau_ratio_mean": 0.3733470917731558,
+    "fraction_plateau_gt_0p25": 1.0
+  },
+  "lab_held_plateau_ratio_mean": 0.72146208518752
+}

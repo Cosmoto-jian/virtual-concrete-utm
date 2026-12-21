@@ -1,0 +1,2 @@
+Compiled with TeX Live 2023 (pdflatex + bibtex + pdflatex x2) on 2026-12-21.
+Output: tex/main.pdf (32 pages). Frozen weights untouched.
