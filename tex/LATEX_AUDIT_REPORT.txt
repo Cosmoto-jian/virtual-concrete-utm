@@ -1,14 +1,18 @@
-LaTeX structural audit — PASS
-pdflatex/latexmk: not available on build host; Python structural audit used.
+LaTeX structural audit — PASS (manuscript honesty revision)
+pdflatex/latexmk: not available; apt has no texlive packages on this host.
+Python structural audit used instead.
 
 Checks:
 - \includegraphics: 8/8 paths resolve under tex/fig*/
-- \input{tables/...}: 12/12 resolve (table_a1 .. table_e5)
-- \cite keys: 17/17 resolve in references.bib
+- \input{tables/...}: 12/12 resolve
+- \cite keys: 16/16 resolve in references.bib (Salazar completeness citation removed)
 - figure folders: 8/8 with PNG + PDF + SVG + README
-- elsarticle document class: present
+- elsarticle class: present
 - environment \begin/\end balance: OK (incl. figure*)
 - brace balance (main.tex + all tables): OK
-- verified PHASE4_PAPER_PACKAGE.md numeric tokens present in tables/main (zero fabrication spot-check)
+- Fig.0a/0b appear in Methodology before Applications / Fig.1
+- Honesty tokens present (in-size R^2, f_ck coverage, Meso-GT reduced, ABAQUS estimate, etc.)
+- Author: Jian Wang, Zhejiang University
 
-Source of truth: virtual_utm/research/PHASE4_PAPER_PACKAGE.md (freeze commit c99ecdc)
+Source of truth: virtual_utm/research/PHASE4_PAPER_PACKAGE.md (freeze c99ecdc)
+Revision map: tex/REVISION_LOG.md
