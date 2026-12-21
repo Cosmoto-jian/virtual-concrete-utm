@@ -1,0 +1,159 @@
+{
+  "mix": "C",
+  "N": 44,
+  "ground_truth": {
+    "n": 44,
+    "mean_MPa": 39.34856818181818,
+    "std_MPa": 4.762676558981902,
+    "fck_empirical_5pct_MPa": 33.264065,
+    "fck_gaussian_mean_minus_1p645s_MPa": 31.51396524229295,
+    "min_MPa": 28.8252,
+    "max_MPa": 50.3758
+  },
+  "by_K": {
+    "K3": {
+      "K": 3,
+      "kn_en1990": 3.37,
+      "n_draws": 30,
+      "traditional_gauss": {
+        "MAE_MPa": 2.5975309951485395,
+        "RMSE_MPa": 3.2169936961943426,
+        "Bias_MPa": -0.9745698554021541,
+        "Std_estimator_MPa": 3.1182325959387187,
+        "coverage_fraction": 0.6333333333333333,
+        "mean_estimate_MPa": 32.28949514459784,
+        "std_err_MPa": 3.1182325959387183
+      },
+      "traditional_en1990": {
+        "MAE_MPa": 8.823312942842389,
+        "RMSE_MPa": 10.492273582907698,
+        "Bias_MPa": -8.662405342070064,
+        "Std_estimator_MPa": 6.021559423546541,
+        "coverage_fraction": 0.9333333333333333,
+        "mean_estimate_MPa": 24.60165965792994,
+        "std_err_MPa": 6.021559423546541
+      },
+      "virtual_utm": {
+        "MAE_MPa": 3.446777972134464,
+        "RMSE_MPa": 4.2509871827549235,
+        "Bias_MPa": -2.0170614065321764,
+        "Std_estimator_MPa": 3.8059420842294367,
+        "coverage_fraction": 0.7,
+        "mean_estimate_MPa": 31.24700359346782,
+        "std_err_MPa": 3.8059420842294367
+      },
+      "variance_reduction_pct_vs_en1990": 60.050955396913686,
+      "full_curve_fidelity": {
+        "band_coverage_pointwise": {
+          "mean": 0.4837779471544715,
+          "std": 0.14832170712905227
+        },
+        "band_coverage_curve_mean": {
+          "mean": 0.4837779471544715,
+          "std": 0.14832170712905227
+        },
+        "pinball_q05": {
+          "mean": 4.3335938061035,
+          "std": 3.177970178597721
+        },
+        "pinball_q50": {
+          "mean": 3.926740875324717,
+          "std": 0.903277923998076
+        },
+        "pinball_q95": {
+          "mean": 5.258937162062688,
+          "std": 2.3817948584212374
+        },
+        "qrmse_q05_MPa": {
+          "mean": 8.059910919432234,
+          "std": 2.260160021167336
+        },
+        "qrmse_q50_MPa": {
+          "mean": 9.619209442633926,
+          "std": 2.2038967139449515
+        },
+        "qrmse_q95_MPa": {
+          "mean": 11.4375428160269,
+          "std": 2.1848016949751883
+        }
+      },
+      "mc_wall_clock_s_mean": 0.4488082678332527,
+      "mc_wall_clock_s_std": 0.031030267949672282,
+      "mc_thermo_violation_pct_mean": 0.0,
+      "abaqus_1000_runs_estimated_hours": 3000.0,
+      "n_rows": 30
+    },
+    "K5": {
+      "K": 5,
+      "kn_en1990": 2.33,
+      "n_draws": 30,
+      "traditional_gauss": {
+        "MAE_MPa": 2.724957545686063,
+        "RMSE_MPa": 3.211132336421922,
+        "Bias_MPa": -0.9218597457021183,
+        "Std_estimator_MPa": 3.128546896024196,
+        "coverage_fraction": 0.7,
+        "mean_estimate_MPa": 32.34220525429787,
+        "std_err_MPa": 3.1285468960241953
+      },
+      "traditional_en1990": {
+        "MAE_MPa": 4.857973787698099,
+        "RMSE_MPa": 5.581067218618212,
+        "Bias_MPa": -3.9443521129600403,
+        "Std_estimator_MPa": 4.015967832126952,
+        "coverage_fraction": 0.8,
+        "mean_estimate_MPa": 29.319712887039955,
+        "std_err_MPa": 4.015967832126951
+      },
+      "virtual_utm": {
+        "MAE_MPa": 4.0305073873401644,
+        "RMSE_MPa": 5.0186812502918725,
+        "Bias_MPa": -2.149761565408686,
+        "Std_estimator_MPa": 4.612466619326678,
+        "coverage_fraction": 0.6666666666666666,
+        "mean_estimate_MPa": 31.114303434591314,
+        "std_err_MPa": 4.612466619326678
+      },
+      "variance_reduction_pct_vs_en1990": -31.912521344698174,
+      "full_curve_fidelity": {
+        "band_coverage_pointwise": {
+          "mean": 0.5725160256410257,
+          "std": 0.10514514266163884
+        },
+        "band_coverage_curve_mean": {
+          "mean": 0.5725160256410257,
+          "std": 0.10514514266163884
+        },
+        "pinball_q05": {
+          "mean": 2.7232801028088676,
+          "std": 1.8065002762207996
+        },
+        "pinball_q50": {
+          "mean": 4.0227183568485865,
+          "std": 0.707653441385408
+        },
+        "pinball_q95": {
+          "mean": 4.826765358149929,
+          "std": 2.2668170264524217
+        },
+        "qrmse_q05_MPa": {
+          "mean": 7.4631096124066225,
+          "std": 1.4828796889170843
+        },
+        "qrmse_q50_MPa": {
+          "mean": 9.785407084559191,
+          "std": 1.7650334919452286
+        },
+        "qrmse_q95_MPa": {
+          "mean": 11.470810163142563,
+          "std": 2.4574683671002284
+        }
+      },
+      "mc_wall_clock_s_mean": 0.47464616400029624,
+      "mc_wall_clock_s_std": 0.05334667319139702,
+      "mc_thermo_violation_pct_mean": 0.0,
+      "abaqus_1000_runs_estimated_hours": 3000.0,
+      "n_rows": 30
+    }
+  }
+}

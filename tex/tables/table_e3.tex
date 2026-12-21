@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Vu et al.\ (2020) empirical steepest post-peak tangent
+$K_{s,\mathrm{obs}}^{\mathrm{post}}=\max|\tfrac{A}{L}\tfrac{1}{1000}\tfrac{\Delta\sigma}{\Delta\varepsilon}|$
+vs Phase-4 $K_m^{\mathrm{eff}}=600$\,kN/mm and $H^1$ Meso-PINN $\bar{K}_{m,\mathrm{crit}}(f_c)$.
+\textbf{Scope note:} Vu et al.\ did \emph{not} publish the hydraulic press nominal $K_m$;
+this table is an empirical consistency cross-check only. Controlled-stiffness ground truth
+is the independent Meso-GT solver (Tables~E1--E2).}
+\label{tab:E3}
+\begin{tabular}{lrrrrr}
+\toprule
+Size & $n$ & Full soft.\ & $\langle K_{s,\mathrm{obs}}^{\mathrm{post}}\rangle$ & $\max K_{s,\mathrm{obs}}$ & $\langle\bar{K}_{m,\mathrm{crit}}^{\mathrm{PINN}}\rangle$ \\
+ & & & [kN/mm] & [kN/mm] & [kN/mm] \\
+\midrule
+$40\times80$ & 18 & 18/18 & 45.8 & 185.2 & 151.4 \\
+$110\times220$ & 12 & 0/12 & 660.0 & 1703.7 & 402.8 \\
+$160\times320$ & 12 & 0/12 & 1222.1 & 2233.0 & 506.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

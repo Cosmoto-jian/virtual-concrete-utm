@@ -1,0 +1,38 @@
+\begin{table}[t]
+\centering
+\caption{Application 5.2 --- few-shot $f_{ck}$ estimation on Vu et al.\ (2020)
+$40\times80$\,mm B1 batches (mixes C/F/M; $N=44/46/44$).
+Metrics pooled over $3\times30=90$ blind draws (seed 42).
+Ground truth $=$ empirical 5\% peak percentile of the full batch.
+\textbf{Honest winners:} Virtual UTM wins MAE/RMSE vs EN\,1990 at $K=3$;
+at $K=5$ the large-sample Gaussian ($1.645s$) wins MAE while Virtual still
+beats EN\,1990. EN\,1990 retains the highest conservative coverage (most
+negative bias). Traditional peak-only formulas cannot produce a full-curve
+envelope; Virtual band coverage of held-out curves is reported honestly.}
+\label{tab:E4}
+\begin{tabular}{llrrrrr}
+\toprule
+$K$ & Estimator & MAE & RMSE & Bias & Std($\hat f_{ck}$) & Cov.\ \\
+ & & [MPa] & [MPa] & [MPa] & [MPa] & (bound$\le f_{ck,\mathrm{true}}$) \\
+\midrule
+3 & Trad.\ Gaussian $1.645s$ & 4.68 & 5.88 & $-0.48$ & 7.63 & 0.622 \\
+3 & Trad.\ EN\,1990 $k_n=3.37$ & 11.54 & 14.27 & $-10.50$ & 10.15 & \textbf{0.856} \\
+3 & Virtual UTM ($1000\times$) & \textbf{4.39} & \textbf{5.70} & $-0.82$ & 7.78 & 0.611 \\
+\midrule
+5 & Trad.\ Gaussian $1.645s$ & \textbf{4.22} & \textbf{5.24} & $-0.61$ & 7.10 & 0.622 \\
+5 & Trad.\ EN\,1990 $k_n=2.33$ & 6.65 & 7.83 & $-4.79$ & 7.40 & \textbf{0.811} \\
+5 & Virtual UTM ($1000\times$) & 4.76 & 6.00 & $-1.08$ & 7.87 & 0.633 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+{\footnotesize
+Variance reduction of Virtual vs EN\,1990 estimator: $+41.3\%$ at $K=3$, $-13.1\%$ at $K=5$
+(negative $=$ EN\,1990 more tightly clustered, but with large negative bias).
+Full-curve Virtual 5--95\% band: held-out pointwise coverage
+$0.510\pm0.139$ ($K=3$), $0.613\pm0.124$ ($K=5$);
+pinball losses (q05/q50/q95) $=5.34/5.13/5.43$ ($K=3$), $3.90/4.86/4.61$ ($K=5$)\,MPa.
+MC wall-clock for $1000$ Virtual UTM runs: $0.46\pm0.05$\,s (thermo violation $0.00\%$);
+estimated $1000\times$ 3D meso-FEM (ABAQUS) $\approx 3000$\,h at $\sim3$\,h/run (literature-typical workstation estimate, not measured here).
+}
+\end{table}

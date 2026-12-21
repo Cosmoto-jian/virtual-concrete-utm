@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Twenty-point straddling benchmarks (5 grades $\times$ $\{0.75,0.90,1.10,1.35\}\times K_{\mathrm{crit}}$)
+after $H^1$ upgrade.
+Positive class $=$ Snap-Back. False-Safe $=$ predict Stable when Meso-GT snaps (FN/true-snap).}
+\label{tab:E2}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Boundary straddled & Classifier & TP & FP & TN & FN & Acc.\ & Prec.\ & Rec.\ & FSR \\
+\midrule
+PINN $\bar{K}_{m,\mathrm{crit}}$ & Mean & 9 & 1 & 10 & 0 & \textbf{0.95} & 0.90 & 1.00 & \textbf{0.00} \\
+PINN $\bar{K}_{m,\mathrm{crit}}$ & $95\%$ UQ & 9 & 11 & 0 & 0 & 0.45 & 0.45 & 1.00 & \textbf{0.00} \\
+Meso-GT $K_{m,\mathrm{crit}}$ & Mean & 10 & 1 & 9 & 0 & \textbf{0.95} & 0.91 & 1.00 & \textbf{0.00} \\
+Meso-GT $K_{m,\mathrm{crit}}$ & $95\%$ UQ & 10 & 10 & 0 & 0 & 0.50 & 0.50 & 1.00 & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

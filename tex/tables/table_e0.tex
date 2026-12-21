@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{$C^0$ stress-only vs $H^1$ Sobolev-regularized Meso-PINN for snap-back
+prediction (identical forward stencil; seed 42; independent Meso-GT).
+Thermodynamic violation rate is architectural ($0.00\%$ on held-out + 56 sweep points).}
+\label{tab:E0}
+\begin{tabular}{lrr}
+\toprule
+Metric & $C^0$ stress-only & $H^1$ Sobolev \\
+\midrule
+Phase-2 Comp.\ $R^2$ / RMSE [MPa] & $0.9893$ / $1.073$ & $0.9869$ / $1.129$ \\
+Phase-2 Tens.\ $R^2$ / RMSE [MPa] & $0.9487$ / $0.090$ & $0.9487$ / $0.090$ \\
+Thermo.\ violation (held-out + 56 sweeps) & $0.00\%$ & $0.00\%$ \\
+\midrule
+$K_{m,\mathrm{crit}}$ MAE [kN/mm] & $3480.2$ & $63.6$ \\
+$K_{m,\mathrm{crit}}$ MAPE [\%] & $309.1$ & $7.89$ \\
+$K_{m,\mathrm{crit}}$ $R^2$ & $-156.82$ & $0.909$ \\
+PINN-boundary straddling Acc.\ (mean) & $0.50$ & $0.95$ \\
+PINN-boundary $95\%$ UQ FSR & $0.00$ & $0.00$ \\
+\bottomrule
+\end{tabular}
+\end{table}

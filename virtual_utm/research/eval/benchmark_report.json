@@ -1,0 +1,33 @@
+{
+  "n_test": 42,
+  "compression": {
+    "n": 21,
+    "pinn_rmse": 1.129044978940021,
+    "pinn_r2": 0.9868622405579421,
+    "analytical_rmse": 16.820603019556426,
+    "peak_stress_err_pct": 3.030317892123985,
+    "peak_strain_err_pct": 0.22675736961451237,
+    "Gf_err_pct": 1.9468407271675106,
+    "uq_coverage_95": 94.34523809523809,
+    "thermo_violation_rate_pct": 0.0
+  },
+  "tension": {
+    "n": 21,
+    "pinn_rmse": 0.08989802827867781,
+    "pinn_r2": 0.9486759946890551,
+    "analytical_rmse": 1.2866142885731873,
+    "peak_stress_err_pct": 2.252750362659686,
+    "peak_strain_err_pct": 13.403250188964472,
+    "Gf_err_pct": 3.0311042975906317,
+    "uq_coverage_95": 96.80059523809523,
+    "thermo_violation_rate_pct": 0.0
+  },
+  "speed": {
+    "meso_solver_ms_per_traj": 14.442634000261023,
+    "pinn_ensemble_ms_per_traj": 0.28721294500428485,
+    "speedup": 50.28545631898854
+  },
+  "overall_thermo_violation_pct": 0.0,
+  "acceptance_failures": [],
+  "passed": true
+}

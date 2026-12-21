@@ -1,0 +1,257 @@
+%% Virtual Concrete UTM + H^1 Meso-PINN --- Engineering Structures manuscript
+%% All numeric values are verbatim from research/PHASE4_PAPER_PACKAGE.md (commit c99ecdc).
+%% ZERO fabricated numbers.
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{microtype}
+
+\journal{Engineering Structures}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Machine-Coupled Virtual UTM with an $H^1$ Sobolev Meso-PINN:
+Verifiable Snap-Back Safety Windows and Few-Shot Characteristic Strength Augmentation}
+
+\author[inst1]{Cosmoto Research}
+\affiliation[inst1]{organization={Cosmoto},
+            addressline={Virtual Laboratory},
+            city={Cloud},
+            country={CN}}
+
+\begin{abstract}
+We present a machine-coupled Virtual Universal Testing Machine (UTM) driven by a
+single unified $H^1$ Sobolev-regularized meso-scale physics-informed neural network
+(Meso-PINN). The stack couples specimen constitutive response to testing-frame
+compliance $K_m$ and platen bedding, enabling physically consistent stress--strain
+curves on the laboratory LVDT axis. On held-out Phase-2 meso trajectories the
+physics-constrained $H^1$ model attains compression RMSE $1.129$\,MPa ($R^2=0.987$)
+and tension RMSE $0.090$\,MPa ($R^2=0.949$) with thermodynamic violation
+$0.00\%$. Machine-coupled few-shot Sim-to-Real on Vu et~al.\ (2020) reduces
+in-size blind RMSE to $10.789$\,MPa and cross-size RMSE to $3.933$\,MPa
+(vs zero-shot $24.114$ / $14.037$\,MPa). An $H^1$ upgrade collapses
+$K_{m,\mathrm{crit}}$ MAPE from $309.1\%$ ($C^0$) to $7.89\%$ against independent
+Meso-GT ($R^2=0.909$; straddling accuracy $0.95$; False-Safe rate $0.00$).
+Few-shot Virtual Monte Carlo ($K\in\{3,5\}$, $1000\times$ trajectories) estimates
+batch $f_{ck}$ with MAE $4.39$\,MPa at $K=3$ (beating EN\,1990) in
+$0.46$\,s vs an estimated $3000$\,h of 3D meso-FEM. All metrics are
+reproducible from frozen weights (MD5 \texttt{0170b8c0510199986d791d80a17f209c}, seed~42).
+\end{abstract}
+
+\begin{keyword}
+Virtual UTM \sep Meso-PINN \sep $H^1$ Sobolev training \sep Sim-to-Real
+\sep Snap-back instability \sep Characteristic strength $f_{ck}$
+\sep Machine-frame coupling
+\end{keyword}
+
+\end{frontmatter}
+
+%% ============================================================
+\section{Introduction}
+%% ============================================================
+Laboratory concrete testing couples material nonlinearity to machine compliance:
+apparent LVDT strain mixes specimen strain with frame and bedding contributions,
+and post-peak snap-back can render load-controlled tests unstable
+\cite{BazantCedolin1991,Rokugo1986}. Pure data-driven constitutive models often
+ignore $K_m$ and thermodynamic constraints, while full 3D meso-FEM (e.g.\ ABAQUS)
+is accurate but prohibitive for Monte Carlo reliability ($O(10^3)$ runs).
+
+We contribute a \textbf{Virtual UTM} that (i)~embeds an $H^1$ Sobolev Meso-PINN
+trained on a meso-scale database, (ii)~identifies machine coupling from few real
+curves \cite{Vu2020DIB}, and (iii)~delivers verifiable engineering applications:
+snap-back safety windows against independent Meso-GT and few-shot Virtual Monte Carlo
+augmentation of characteristic strength $f_{ck}$ per EN\,1990 / EN\,1992
+\cite{EN1990,EN1992,GB50010}. Physics-informed neural networks provide the
+learning backbone \cite{Raissi2019}; damage/plasticity ancestry follows
+Mazars / Lubliner--Lee--Fenves ideas \cite{Mazars1986,Lubliner1989,LeeFenves1998}.
+
+%% ============================================================
+\section{Methodology}
+%% ============================================================
+\subsection{Meso-scale physics and synthetic database}
+A Phase-2 meso solver generates compression/tension trajectories parameterized by
+cube strength $f_{cu}$, aggregate fraction $\varphi_{\mathrm{agg}}$, ITZ factor
+$\alpha_{\mathrm{ITZ}}$, platen friction $\mu$, and size $L$
+(dataset \texttt{dataset\_v1.json}; generation script
+\texttt{research/meso\_db/generate\_database.py}). Analytical baselines include
+GB/Hognestad-type envelopes \cite{GB50010,Hognestad1951}.
+
+\subsection{$H^1$ Sobolev Meso-PINN}
+The exported surrogate is a five-member tanh MLP ensemble with architectural
+constraints $\sigma(0)=0$, monotone damage, and non-negative dissipation.
+$H^1$ training adds first-derivative Sobolev, mild $H^2$/Laplacian, and
+steepest-slope ($K_s$) losses under a strong $C^0$ stress anchor, plus a fixed
+2-pass post-peak smoother in Python/TS forward passes. Tension weights remain
+frozen at the $C^0$ checkpoint. Frozen file:
+\texttt{src/sim/surrogateWeights.json}
+(MD5 \texttt{0170b8c0510199986d791d80a17f209c}).
+
+\subsection{Machine-coupled Sim-to-Real}
+Few-shot adapters map PINN specimen curves onto laboratory LVDT strain via
+identified $K_m$ and bedding $\varepsilon_{\mathrm{bedding}}$
+\cite{Vu2020DIB,MarcosMeson2021}. Evaluation uses strict held-out splits (seed~42).
+
+%% ============================================================
+\section{Benchmark and ablations}
+%% ============================================================
+\subsection{Phase-2 held-out meso benchmark}
+Physics-constrained $H^1$ Meso-PINN on 42 held-out trajectories:
+compression RMSE $1.129$\,MPa, $R^2=0.987$; tension RMSE $0.090$\,MPa,
+$R^2=0.949$; thermodynamic violation $0.00\%$
+(Fig.~\ref{fig:fig1}; Table~\ref{tab:ablationB}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_synthetic_benchmark/fig1_synthetic_benchmark.png}
+\caption{Phase-2 synthetic meso-scale benchmark ($H^1$ Meso-PINN vs Meso-FEM GT).}
+\label{fig:fig1}
+\end{figure*}
+
+\subsection{Ablation A --- machine coupling}
+\input{tables/table_a1}
+\input{tables/table_a2}
+
+Machine-coupled few-shot dominates zero-shot and material-only on the LVDT axis
+(Fig.~\ref{fig:fig2}). OOD honesty: Marcos-Meson SFRC CMOD zero-shot RMSE
+$0.755$\,MPa vs few-shot+bridge $0.647$\,MPa \cite{MarcosMeson2021}; Xiong plain
+tension peaks $2.39$--$3.56$\,MPa with $53.8\%$ of zero-shot PINN peaks inside
+the lab range \cite{Xiong2026TUST}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig2_sim2real_curves/fig2_sim2real_curves.png}
+\caption{Real-data Sim-to-Real blind curves (Vu in-size / cross-size; Marcos-Meson CMOD).}
+\label{fig:fig2}
+\end{figure*}
+
+\subsection{Ablation B --- physics guardrail}
+\input{tables/table_b}
+
+\subsection{Ablation C --- sample efficiency}
+\input{tables/table_c}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_sample_efficiency_ablation/fig3_sample_efficiency_ablation.png}
+\caption{Sample-efficiency sweep and physics-constraint ablation.}
+\label{fig:fig3}
+\end{figure}
+
+%% ============================================================
+\section{Applicability domain and parametric sweeps}
+%% ============================================================
+\input{tables/table_d1}
+\input{tables/table_d2}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig4_parametric_sweep/fig4_parametric_sweep.png}
+\caption{Parametric sweeps on the frozen $H^1$ Meso-PINN ($56/56$ thermo OK).}
+\label{fig:fig4}
+\end{figure*}
+
+Size-effect trends follow Ba{\v{z}}ant Type-2 scaling ideas \cite{BazantSizeEffect}.
+
+%% ============================================================
+\section{Engineering applications}
+%% ============================================================
+\subsection{Verifiable snap-back safety-window verification}
+Specimen--frame series spring
+\cite{BazantCedolin1991,Rokugo1986}:
+\begin{equation}
+\delta_{\mathrm{tot}}=L\varepsilon_s+\frac{A\sigma(\varepsilon_s)}{1000\,K_m},
+\qquad
+K_{m,\mathrm{crit}}=\max_{\varepsilon_s>\varepsilon_{\mathrm{peak}}}
+\left|\frac{A}{L}\frac{1}{1000}\frac{\mathrm{d}\sigma}{\mathrm{d}\varepsilon_s}\right|.
+\end{equation}
+Snap-back iff $K_m<K_{m,\mathrm{crit}}$. Discrete stencil identity yields
+\textbf{0} algebraic/geometric mismatches on the $46\times50=2300$-point phase map.
+UQ: $K_{m,\mathrm{crit}}^{95\%}=\bar{K}_{m,\mathrm{crit}}+1.96\,s$.
+
+\input{tables/table_e0}
+\input{tables/table_e1}
+\input{tables/table_e2}
+\input{tables/table_e3}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig5_snapback_verification/fig5_snapback_verification.png}
+\caption{Snap-back phase diagram, independent Meso-GT parity, and boundary-straddling curves.}
+\label{fig:fig5}
+\end{figure*}
+
+Primary geometry: GB/T~$150$\,mm cube \cite{GBT50081}, $A=22500$\,mm$^2$,
+$L=150$\,mm. Phase-map wall-clock $\approx0.52$\,s vs Meso-GT
+$\approx18$\,ms/run ($\sim79\times$ serial slowdown).
+
+\subsection{Few-shot Virtual Monte Carlo $f_{ck}$ augmentation}
+Vu~$40\times80$\,mm B1 batches \cite{Vu2020DIB}: mixes C/F/M with
+$N=44/46/44$; empirical $f_{ck,\mathrm{true}}$ (5th percentile of all $N$ peaks)
+$=33.26/42.95/41.39$\,MPa. For $K\in\{3,5\}$, $30$ blind draws, $1000$ Virtual
+UTM trajectories: traditional Gaussian $1.645s$ and EN\,1990 $k_n$
+\cite{EN1990,ISO12491} vs Virtual 5th-percentile peaks (thermo violation
+$0.00\%$).
+
+\input{tables/table_e4}
+\input{tables/table_e5}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig6_virtual_augmentation_fck/fig6_virtual_augmentation_fck.png}
+\caption{Virtual Monte Carlo augmentation for characteristic strength (Vu 2020).}
+\label{fig:fig6}
+\end{figure*}
+
+MC wall-clock for $1000$ Virtual UTM runs: $0.46\pm0.05$\,s; estimated
+$1000\times$ 3D meso-FEM $\approx3000$\,h at $\sim3$\,h/run (literature-typical
+workstation estimate).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig0a_utm_compression/fig0_utm_white_compression.png}
+\caption{Virtual UTM --- studio-white compression framing.}
+\label{fig:fig0a}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig0b_utm_tension/fig0_utm_white_tension.png}
+\caption{Virtual UTM --- studio-white tension framing.}
+\label{fig:fig0b}
+\end{figure}
+
+%% ============================================================
+\section{Limitations and conclusions}
+%% ============================================================
+\textbf{Limitations.} Residual low-$f_c$ $K_{m,\mathrm{crit}}$ overestimation
+($\sim1.1$--$1.3\times$ Meso-GT) remains; the $95\%$ UQ boundary is the recommended
+conservative envelope. Vu~(2020) does not publish nominal $K_m$. Excluded:
+SHPB dynamics, active confinement, creep, fire; SFRC fibre plateaus remain OOD
+\cite{MarcosMeson2021,Salazar2023Mendeley}.
+
+\textbf{Conclusions.} A single frozen $H^1$ Meso-PINN plus machine-coupled Virtual
+UTM delivers (i)~thermodynamically consistent constitutive response,
+(ii)~verifiable snap-back safety windows (MAPE $7.89\%$, Acc.\ $0.95$, FSR $0.00$),
+and (iii)~millisecond-scale Virtual Monte Carlo $f_{ck}$ augmentation competitive
+with code formulas at $K=3$ while producing full-curve envelopes that traditional
+peak-only estimators cannot. All numbers reproduce from the accompanying open
+package (seed~42).
+
+\section*{Reproducibility}
+Frozen weights MD5 \texttt{0170b8c0510199986d791d80a17f209c}; seed~42;
+\texttt{npm test} $35/35$; thermodynamic violation $0.00\%$ on held-out,
+$56/56$ sweeps, $2300$ phase-map points, and all Virtual MC trajectories.
+See \texttt{FINAL\_FREEZE\_MANIFEST.md} and \texttt{virtual\_utm/README.md}.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

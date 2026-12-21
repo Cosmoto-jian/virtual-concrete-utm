@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Applicability domain, validity envelope, and explicit exclusions for the virtual UTM / Meso-PINN / machine-coupled Sim-to-Real framework.}
+\label{tab:applicability}
+\begin{tabular}{p{3.2cm}p{11.2cm}}
+\toprule
+Axis & Envelope / statement \\
+\midrule
+Strength \& mix &
+Normal-weight plain concrete grades $\approx$ C20--C70.
+Experimentally anchored on Vu et al.\ (2020) cylinder peaks $28.8$--$71.3$\,MPa
+and Xiong et al.\ (2026) plain direct-tension peaks $2.39$--$3.56$\,MPa. \\
+Geometry \& size effect &
+Cylinders $40\times80$ to $160\times320$\,mm and cubes $100$--$150$\,mm;
+validated by in-size and cross-size blind transfers (Ablation~A). \\
+Loading regime &
+Quasi-static monotonic (and scripted cyclic) uniaxial compression / direct-tension CMOD
+at strain rates $<10^{-3}$\,s$^{-1}$.
+\textbf{Excluded:} dynamic/impact SHPB, active triaxial confinement, creep/shrinkage, high-temperature fire. \\
+Material class &
+\textbf{In-domain:} plain concrete.
+\textbf{OOD:} steel-fibre-reinforced concrete (SFRC) post-cracking fibre bridging
+(Marcos-Meson 2021 CMOD benchmark: peak/UQ partially captured; residual plateau needs a dedicated fibre basis). \\
+Machine interface &
+Validated frame compliance $K_m$ (kN/mm), platen bedding $\varepsilon_{\mathrm{bedding}}$,
+and end friction $\mu\in[0.02,0.45]$ (parametric sweeps, Fig.~4). \\
+Thermodynamic guardrail &
+Physics-constrained Meso-PINN enforces $\sigma(0)=0$, monotone damage $D$, non-negative dissipation;
+reported thermodynamic violation on constrained blind/sweep grids: $0.00\%$. \\
+\bottomrule
+\end{tabular}
+\end{table}

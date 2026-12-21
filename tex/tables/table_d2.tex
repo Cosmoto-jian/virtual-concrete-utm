@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Parametric sweep summary (deterministic Meso-PINN surrogate, seed 42).}
+\label{tab:parametric}
+\begin{tabular}{llrr}
+\toprule
+Panel & Sweep & Thermo OK & Key quantitative finding \\
+\midrule
+(a) & $\varphi_{\mathrm{agg}}\times\alpha_{\mathrm{ITZ}}$ ($6\times6=36$) & $36/36$ &
+$f_c\in[36.30,47.27]$\,MPa on the grid; \textbf{0} thermodynamic violations. \\
+(b) & $\mu\in\{0.02,0.10,0.20,0.35,0.50\}$ & $5/5$ &
+Peak gain vs $\mu{=}0.02$: $+0\%/+8.5\%/+16.4\%/+24.3\%/+30.1\%$ (confinement). \\
+(c) & $L\in\{40,70,100,150,200\}$ mm (C+T) & $10/10$ &
+Compression peaks normalized to $L{=}150$: $0.956$--$1.000$; tension $0.957$--$1.168$ (Ba\v{z}ant Type-2 trend plotted). \\
+(d) & $K_m\in\{50,150,500,2000,\infty\}$ kN/mm (Vu-like $40\times80$) & $5/5$ &
+Apparent LVDT peak strain shift vs specimen: $+700\%/+269\%/+117\%/+69\%/+0\%$. \\
+\midrule
+Total & All sweep evaluations & \textbf{56/56} & \textbf{0.00\%} thermodynamic violation. \\
+\bottomrule
+\end{tabular}
+\end{table}

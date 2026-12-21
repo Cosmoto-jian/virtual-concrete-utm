@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Ablation A --- Vu et al.\ (2020) $40\times80$\,mm in-size blind test (physical LVDT strain axis).}
+\label{tab:ablationA_insize}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & RMSE (MPa) & $R^2$ & Peak err (\%) & Peak-strain err (\%) & UQ cov.\ (\%) & Thermo (\%) \\
+\midrule
+Analytical (GB/Hognestad) & 12.055 & 0.237 & 0.00 & 113.81 & --- & 0.00 \\
+Zero-Shot Meso-PINN & 24.114 & $-1.700$ & 25.69 & 55.81 & 5.50 & 0.00 \\
+Few-Shot Material-Only & 18.107 & $-0.486$ & 3.05 & 65.30 & 63.05 & 0.00 \\
+Few-Shot Machine-Coupled & \textbf{10.789} & \textbf{0.398} & 3.79 & \textbf{31.81} & \textbf{89.63} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

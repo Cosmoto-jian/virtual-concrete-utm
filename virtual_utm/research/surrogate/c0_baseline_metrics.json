@@ -1,0 +1,32 @@
+{
+  "label": "C0_stress_only_MesoPINN_pre_H1",
+  "weights_backup": "research/surrogate/surrogateWeights_C0_baseline.json",
+  "phase2_heldout": {
+    "compression_r2": 0.9893186476973972,
+    "compression_rmse": 1.0726643427164173,
+    "tension_r2": 0.9486759946890551,
+    "tension_rmse": 0.08989802827867781,
+    "thermo_violation_pct": 0.0
+  },
+  "snapback_Km_crit_parity": {
+    "MAE_kN_per_mm": 3480.1887877235877,
+    "MAPE_pct": 309.12006620767664,
+    "R2": -156.82398497528112,
+    "UQ95_conservative_coverage_pct": 100.0
+  },
+  "straddle_pinn_boundary_mean": {
+    "accuracy": 0.5,
+    "false_safe_rate": 0.0,
+    "TP": 0, "FP": 10, "TN": 10, "FN": 0
+  },
+  "straddle_gt_boundary_mean": {
+    "accuracy": 0.5,
+    "false_safe_rate": 0.0,
+    "TP": 10, "FP": 10, "TN": 0, "FN": 0
+  },
+  "straddle_gt_boundary_95": {
+    "accuracy": 0.5,
+    "false_safe_rate": 0.0
+  },
+  "parametric_sweep_thermo_ok": "56/56 (0.00% violation)"
+}

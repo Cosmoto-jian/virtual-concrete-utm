@@ -1,0 +1,59 @@
+{
+  "label": "H1_Sobolev_regularized_MesoPINN",
+  "weights": "src/sim/surrogateWeights.json",
+  "c0_baseline_backup": "research/surrogate/surrogateWeights_C0_baseline.json",
+  "h1_pure_checkpoint": "research/surrogate/surrogateWeights_H1_pure.json",
+  "methodology": {
+    "activation": "tanh",
+    "sobolev_H1": true,
+    "sobolev_H2": true,
+    "laplacian_postpeak": true,
+    "ks_steepest_slope_match": true,
+    "c0_anchor": true,
+    "postpeak_smooth_passes": 2,
+    "tension_frozen_c0": true,
+    "lambda_H1_comp": 0.8,
+    "lambda_H2_comp": 0.25,
+    "lambda_ks_comp": 14.0,
+    "lambda_lap_comp": 6.0,
+    "lambda_c0_anchor": 280.0
+  },
+  "phase2_heldout": {
+    "compression_r2": 0.9868622405579421,
+    "compression_rmse": 1.129044978940021,
+    "tension_r2": 0.9486759946890551,
+    "tension_rmse": 0.08989802827867781,
+    "thermo_violation_pct": 0.0
+  },
+  "snapback_Km_crit_parity": {
+    "MAE_kN_per_mm": 63.56336385914096,
+    "MAPE_pct": 7.888505049262527,
+    "R2": 0.9093860377947389,
+    "UQ95_conservative_coverage_pct": 100.0
+  },
+  "straddle_pinn_boundary_mean": {
+    "accuracy": 0.95,
+    "false_safe_rate": 0.0,
+    "TP": 9,
+    "FP": 1,
+    "TN": 10,
+    "FN": 0
+  },
+  "straddle_pinn_boundary_95": {
+    "accuracy": 0.45,
+    "false_safe_rate": 0.0,
+    "TP": 9,
+    "FP": 11,
+    "TN": 0,
+    "FN": 0
+  },
+  "straddle_gt_boundary_mean": {
+    "accuracy": 0.95,
+    "false_safe_rate": 0.0,
+    "TP": 10,
+    "FP": 1,
+    "TN": 9,
+    "FN": 0
+  },
+  "parametric_sweep_thermo_ok": "56/56 (0.00% violation)"
+}

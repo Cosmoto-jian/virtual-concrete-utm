@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Ablation B --- Unconstrained MLP ensemble vs physics-constrained Meso-PINN on the Phase~2 meso-scale held-out set.}
+\label{tab:ablationB}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Mode & RMSE (MPa) & $R^2$ & Peak err (\%) & UQ cov.\ (\%) & Thermo viol.\ (\%) \\
+\midrule
+Unconstrained MLP & Compression & 7.685 & 0.567 & 18.27 & 53.20 & 100.00 \\
+Physics Meso-PINN ($H^1$) & Compression & \textbf{1.129} & \textbf{0.987} & \textbf{3.03} & 94.35 & \textbf{0.00} \\
+Unconstrained MLP & Tension & 0.357 & 0.112 & 9.75 & 63.76 & 100.00 \\
+Physics Meso-PINN ($H^1$) & Tension & \textbf{0.090} & \textbf{0.949} & \textbf{2.25} & 96.80 & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

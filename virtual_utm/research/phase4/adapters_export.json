@@ -1,0 +1,52 @@
+{
+  "compression_machine_K5": {
+    "gamma_E": 1.595,
+    "gamma_f": 0.8430558745599683,
+    "gamma_eps": 0.85,
+    "delta_d_coeffs": [
+      0.9999999999999988,
+      -3.5,
+      -3.499999999999998,
+      2.5
+    ],
+    "bridge": -4.0,
+    "bridge_power": -2.0,
+    "enable_bridge": false,
+    "f_ref": 53.97709999999999,
+    "uq_scale": 0.5,
+    "mode": "compression",
+    "resid_std": 7.574902489115491,
+    "shape_template": null,
+    "blend": 0.0,
+    "resid_floor": 1.3111111111111111,
+    "fit_loss": 0.515111505507523,
+    "machine_coupled": true,
+    "eps_bedding": 0.0011157900557142858,
+    "K_m": 944.3410002001351,
+    "bedding_k": 3.2,
+    "L_ref_mm": 80.0,
+    "area_ref_mm2": 1256.6370614359173
+  },
+  "compression_material_K5": {
+    "gamma_E": 1.7,
+    "gamma_f": 0.8180558745599683,
+    "gamma_eps": 0.7750000000000015,
+    "delta_d_coeffs": [
+      -3.5,
+      -3.5,
+      2.5,
+      2.5
+    ],
+    "bridge": -4.0,
+    "bridge_power": -2.0,
+    "enable_bridge": false,
+    "f_ref": 53.97709999999999,
+    "uq_scale": 0.55,
+    "mode": "compression",
+    "resid_std": 8.656529830456897,
+    "shape_template": null,
+    "blend": 0.0,
+    "resid_floor": 0.9666666666666667,
+    "fit_loss": 0.06332051717373381
+  }
+}
