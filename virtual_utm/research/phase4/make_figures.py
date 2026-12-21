@@ -117,7 +117,7 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         gt = packed["sigma"]
         ax = ax_row[0]
         ax.fill_between(eps, pred["sigma_low"], pred["sigma_high"], color=C["band"], alpha=0.35, label="95% UQ", linewidth=0)
-        ax.plot(eps, gt, color=C["gt"], lw=1.8, label="Meso-FEM GT")
+        ax.plot(eps, gt, color=C["gt"], lw=1.8, label="Meso-GT (reduced solver)")
         ax.plot(eps, pred["sigma"], color=C["pinn"], lw=1.6, label="Meso-PINN 5×")
         # analytical from raw if present
         if "analytical_sigma" in raw_t:
@@ -136,7 +136,7 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         ax2.scatter(gt, pred["sigma"], s=12, c=C["pinn"], alpha=0.75, edgecolors="none")
         lim = max(float(np.max(gt)), float(np.max(pred["sigma"]))) * 1.05
         ax2.plot([0, lim], [0, lim], color="0.4", lw=1.0, ls="--")
-        ax2.set_xlabel("GT stress (MPa)")
+        ax2.set_xlabel("Meso-GT stress (MPa)")
         ax2.set_ylabel("PINN stress (MPa)")
         ax2.set_title(f"{tags[1]} {title} parity")
         ax2.set_xlim(0, lim)
@@ -144,7 +144,7 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         ax2.set_aspect("equal", adjustable="box")
         ax2.grid(True, alpha=0.25)
 
-    fig.suptitle("Phase 2 Synthetic Meso-Scale Benchmark ($H^1$ Meso-PINN)", fontweight="bold", y=1.01)
+    fig.suptitle(r"$H^1$ Meso-PINN vs reduced Meso-GT (held-out trajectories)", fontweight="bold", y=1.01)
     fig.tight_layout()
     save(fig, "fig1_synthetic_benchmark")
 

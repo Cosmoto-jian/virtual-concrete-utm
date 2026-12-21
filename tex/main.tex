@@ -1,6 +1,6 @@
-%% Virtual Concrete UTM + H^1 Meso-PINN --- Engineering Structures manuscript
-%% Numeric values are verbatim from research/PHASE4_PAPER_PACKAGE.md (freeze c99ecdc).
-%% ZERO fabricated numbers. See tex/REVISION_LOG.md.
+%% Virtual Concrete UTM + H^1 constrained meso surrogate --- Engineering Structures manuscript
+%% Numeric values verbatim from frozen evaluation package (weights MD5 0170b8c0510199986d791d80a17f209c).
+%% Theory closed in tex/THEORY_CLOSURE.md before this writing pass.
 \documentclass[preprint,12pt]{elsarticle}
 
 \usepackage{amsmath,amssymb,amsfonts}
@@ -11,14 +11,25 @@
 \usepackage{xcolor}
 \usepackage{multirow}
 \usepackage{microtype}
+\usepackage{placeins}
+
+\hypersetup{colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black}
 
 \journal{Engineering Structures}
+
+%% Notation macros (G.1 / P.3)
+\newcommand{\Km}{K_m}
+\newcommand{\Kmcrit}{K_{m,\mathrm{crit}}}
+\newcommand{\Ks}{K_s}
+\newcommand{\fc}{f_c}
+\newcommand{\fcu}{f_{cu}}
+\newcommand{\fck}{f_{ck}}
 
 \begin{document}
 
 \begin{frontmatter}
 
-\title{Machine-Coupled Virtual UTM with an $H^1$ Sobolev Meso-PINN:
+\title{Machine-Coupled Virtual UTM with an $H^1$ Constrained Meso Surrogate:
 Snap-Back Consistency Checks and Few-Shot Characteristic Strength Augmentation}
 
 \author[inst1]{Jian Wang}
@@ -27,38 +38,33 @@ Snap-Back Consistency Checks and Few-Shot Characteristic Strength Augmentation}
             country={China}}
 
 \begin{abstract}
-We present a machine-coupled Virtual Universal Testing Machine (UTM) driven by a
-unified $H^1$ Sobolev-regularized meso-scale physics-informed neural network
-(Meso-PINN). The stack couples specimen constitutive response to testing-frame
-compliance $K_m$ and platen bedding so that predicted stress--strain curves can
-be compared on the laboratory LVDT axis. On held-out Phase-2 trajectories from
-this project's reduced meso solver, the physics-constrained $H^1$ model attains
-compression RMSE $1.129$\,MPa ($R^2=0.987$) and tension RMSE $0.090$\,MPa
-($R^2=0.949$), with an architectural thermodynamic-violation rate of $0.00\%$.
-Machine-coupled few-shot Sim-to-Real on Vu et~al.\ (2020) reduces in-size
-($40\times80$\,mm) blind RMSE from zero-shot $24.114$\,MPa to $10.789$\,MPa
-($R^2=0.398$) and cross-size RMSE to $3.933$\,MPa ($R^2=0.846$); the in-size
-fit is improved but not highly accurate, and peak error ($3.79\%$) is slightly
-worse than material-only ($3.05\%$). An $H^1$ upgrade collapses
-$K_{m,\mathrm{crit}}$ MAPE from $309.1\%$ ($C^0$) to $7.89\%$ against the same
-independent reduced meso solver (Meso-GT), not against laboratory $K_m$
-measurements (Vu does not publish $K_m$). Mean boundary-straddling accuracy is
-$0.95$ with false-safe rate $0.00$; the wide $95\%$ UQ envelope has classifier
-accuracy only $0.45$ while remaining fully conservative. Few-shot Virtual Monte
-Carlo ($K\in\{3,5\}$, $1000$ trajectories) estimates batch $f_{ck}$ with pooled
-MAE $4.39$\,MPa at $K=3$ (vs Gaussian $4.68$) but loses to Gaussian at $K=5$
-(MAE $4.76$ vs $4.22$); Virtual conservative coverage ($0.611$/$0.633$) trails
-EN\,1990 ($0.856$/$0.811$), and full-curve 5--95\% envelope coverage is only
-$0.510$/$0.613$, not a nominal $90\%$. Wall-clock for $1000$ Virtual UTM runs is
-$0.46\pm0.05$\,s; contrasts to $\sim3$\,h/run and $\sim3000$\,h for $1000$ 3D
-meso-FEM runs are literature estimates, not measured here. Metrics reproduce
-from frozen weights (MD5 \texttt{0170b8c0510199986d791d80a17f209c}).
+Measured LVDT records from concrete specimen tests mix specimen deformation
+with testing-frame compliance and platen seating, so that post-peak control and
+apparent strain depend on the machine as well as on the material. Continuum
+damage laws calibrated on the LVDT axis without an explicit machine model, and
+purely data-driven surrogates that ignore frame coupling, therefore leave a
+structural gap between constitutive fitting and snap-back or
+characteristic-strength assessment. We close that gap with a Virtual Universal
+Testing Machine (UTM)
+driven by a constrained meso-scale neural surrogate trained with derivative-aware
+($H^1$) losses against a reduced three-phase lattice teacher, then mapped onto
+the laboratory axis through identified frame stiffness and bedding. On held-out
+teacher trajectories the surrogate attains compression RMSE~$1.129$\,MPa
+($R^2=0.987$) and tension RMSE~$0.090$\,MPa ($R^2=0.949$). Machine-coupled
+few-shot adaptation on Vu et~al.\ (2020) cylinders reduces in-size blind RMSE
+from $24.114$\,MPa (zero-shot) to $10.789$\,MPa and cross-size RMSE to
+$3.933$\,MPa, improving peak location while retaining a residual post-peak
+plateau. Against fresh teacher runs, $H^1$ training lowers critical-stiffness
+MAPE from $309.1\%$ ($C^0$) to $7.89\%$. Few-shot Virtual Monte Carlo estimates
+batch characteristic strength with pooled MAE~$4.39$\,MPa at calibration count
+$K=3$, within noise of a Gaussian formula. Scope remains consistency with the
+reduced teacher and open laboratory curves: no controlled machine-stiffness
+campaign and no measured three-dimensional meso-FEM timings are claimed.
 \end{abstract}
 
 \begin{keyword}
-Virtual UTM \sep Meso-PINN \sep $H^1$ Sobolev training \sep Sim-to-Real
-\sep Snap-back instability \sep Characteristic strength $f_{ck}$
-\sep Machine-frame coupling
+Virtual UTM \sep constrained meso surrogate \sep Sim-to-Real \sep
+snap-back instability \sep characteristic strength \sep machine-frame coupling
 \end{keyword}
 
 \end{frontmatter}
@@ -70,365 +76,110 @@ Concrete laboratory testing is never a pure material experiment. Apparent LVDT
 strain mixes specimen deformation with testing-frame compliance and platen
 seating; after the peak, energy exchange between specimen and machine can
 produce snap-back and loss of control under insufficient machine
-stiffness~\cite{BazantCedolin1991,Rokugo1986}. Those effects are not academic
-nuisance terms: short cylinders and stiff peaks magnify seating, while soft
-post-peak branches can store energy in the frame and return it abruptly to the
-specimen. Design practice, by contrast, abstracts laboratory records into
-characteristic strengths and constitutive envelopes for structural
-analysis~\cite{EN1990,EN1992,GB50010,GBT50081}. The abstraction is intentional
-and useful, but it discards curve-shape information that modern virtual testing
-could, in principle, retain for reliability envelopes and stability screens.
-Bridging the gap between noisy few-shot laboratory curves and reliable
-constitutive / reliability quantities therefore requires models that (i)~respect
-thermodynamics and softening physics, (ii)~acknowledge the machine axis on which
-data are measured, and (iii)~remain cheap enough for Monte Carlo sampling.
+stiffness~\cite{BazantCedolin1991,Rokugo1985}. Those effects are first-order for
+short cylinders and steep post-peak branches. Design practice abstracts laboratory
+records into characteristic strengths and constitutive envelopes for structural
+analysis~\cite{EN1990,EN1992,GB50010,GBT50081}, which is useful but discards
+curve-shape information that virtual testing could retain for reliability
+envelopes and stability screens.
 
-Two modelling extremes dominate current practice. Continuum damage and
-plastic-damage constitutive laws~\cite{Mazars1986,Lubliner1989,LeeFenves1998},
-augmented by fracture-energy regularisation~\cite{Hillerborg1976,BazantOh1983},
-provide interpretability but still need careful calibration to each test setup.
-Fully resolved three-dimensional meso-scale finite-element analyses can resolve
-aggregate--ITZ--mortar morphology, yet workstation wall-clock of order hours per
-run makes $O(10^3)$ reliability simulations expensive; the
-$\sim3$\,h/run and $\sim3000$\,h for $1000$ runs quoted later are
-\textbf{literature-typical estimates}, not timings measured in this work.
-Purely data-driven neural constitutive models invert the cost trade-off but often
-treat laboratory strain as specimen strain, omit frame coupling, and may violate
-$\sigma(0)=0$, damage monotonicity, or non-negative dissipation unless those
-constraints are hard-wired.
+Continuum damage and plastic-damage
+laws~\cite{Mazars1986,Lubliner1989,LeeFenves1998}, regularised by fracture-energy
+length scales~\cite{Hillerborg1976,BazantOh1983}, remain the backbone of
+structural concrete analysis, yet calibration still often treats measured axial
+strain as specimen strain. Confinement-shear lattice models resolve
+tension/compression asymmetry and confinement at the aggregate
+scale~\cite{Cusatis2003a,Cusatis2003b}, but a freshly meshed solve is too costly
+for $O(10^3)$ Monte Carlo draws inside a design loop. Physics-informed and
+Sobolev-trained networks~\cite{Raissi2019,Karniadakis2021,Czarnecki2017} offer
+trainable surrogates whose architecture or loss encodes structure; when the
+quantity of interest depends on post-peak slopes (as the critical frame
+stiffness $\Kmcrit$ does), $C^0$ stress matching alone is insufficient.
 
-Physics-informed neural networks (PINNs) and related physics-informed machine
-learning frameworks~\cite{Raissi2019,Karniadakis2021} offer a middle path:
-trainable surrogates whose loss or architecture encodes governing structure.
-When the quantity of interest depends on derivatives---as snap-back critical
-stiffness $K_{m,\mathrm{crit}}$ does through post-peak $\mathrm{d}\sigma/\mathrm{d}\varepsilon$---
-$C^0$ stress matching alone is insufficient, motivating Sobolev-type
-training~\cite{Czarnecki2017}. At the same time, open laboratory datasets now
-make Sim-to-Real evaluation reproducible: Vu et~al.\ publish uniaxial
-compression curves across sizes with an emphasis on characteristic
-strength~\cite{Vu2020DIB}, Marcos-Meson et~al.\ provide notched-cube CMOD
-records for steel-fibre reinforced concrete~\cite{MarcosMeson2021}, and
-Xiong provides plain direct-tension records used here only for peak-range
-honesty checks~\cite{Xiong2026Mendeley}.
+Open laboratory datasets now make Sim-to-Real evaluation reproducible. Vu
+et~al.\ publish uniaxial compression curves across sizes with an emphasis on
+characteristic strength~\cite{Vu2020DIB}; Marcos-Meson et~al.\ provide
+notched-cube crack-mouth opening displacement (CMOD) records for steel-fibre
+reinforced concrete~\cite{MarcosMeson2021}; and Xiong~(2026) provides plain
+direct-tension peaks used here only for range checks~\cite{Xiong2026Mendeley}.
+Blunt-fracture size-effect theory and small-sample characteristic-strength
+estimators~\cite{BazantSizeEffect,EN1990,ISO12491} frame the few-shot
+$\fck$ task, but they operate on peaks alone and do not emit full-curve envelopes
+on the LVDT axis.
 
-Against that backdrop, industrial virtual testing often either ignores the
-machine axis or relies on high-fidelity meso-FEM that cannot be sampled
-thousands of times inside a design loop. The scientific opportunity is therefore
-not merely another neural constitutive fit, but a reproducible coupling of
-(i)~a constrained surrogate, (ii)~an identified machine model, and (iii)~honest
-evaluation protocols that separate teacher consistency from laboratory proof.
+The contradiction is therefore mechanical rather than merely computational:
+derivative-sensitive stability indices and LVDT-axis reliability quantities
+require both slope-aware constitutive maps and an explicit machine model, while
+existing high-fidelity meso-solves and machine-blind calibrations each miss one
+side of that requirement. This paper develops a Virtual UTM driven by a frozen
+$H^1$ constrained meso surrogate and a few-shot machine-coupled adapter. The
+contribution is narrow: derivative-aware training for the snap-back stability
+index against a reduced teacher, and explicit series coupling of frame stiffness
+$\Km$ and platen bedding on the LVDT axis. We call the network a constrained
+surrogate; the label ``PINN'' is retained only as historical project naming and
+does not imply a continuum PDE residual.
 
-This paper develops a \textbf{Virtual UTM}: a browser-deployable testing-machine
-simulator driven by a frozen $H^1$ Sobolev Meso-PINN and a few-shot
-machine-coupled adapter. Contributions are:
-\begin{enumerate}
-\item a reduced but fully specified meso teacher (confinement-aware lattice
-fiber-bundle with aggregate/ITZ/mortar phases) and an $H^1$ ensemble surrogate
-with documented loss weights, splits, and inference smoother;
-\item a machine-coupled Sim-to-Real adapter that maps specimen curves onto the
-LVDT axis through identified $K_m$ and bedding, evaluated on strict held-out Vu
-splits;
-\item two engineering applications under honest ground-truth definitions:
-snap-back consistency against the same reduced meso solver (not laboratory
-$K_m$), and few-shot Virtual Monte Carlo $f_{ck}$ estimation against full-batch
-empirical percentiles, including full-curve envelope coverage that is reported
-without assuming a nominal $90\%$ band.
-\end{enumerate}
-We deliberately avoid overclaiming experimental snap-back validation, measured
-ABAQUS speed-ups, highly accurate in-size Vu reconstruction, or uniform
-superiority of Virtual $f_{ck}$ estimators over simple Gaussian formulas.
-
-The remainder of the paper is organised as follows. Section~2 reviews machine
-compliance and snap-back, continuum/lattice constitutive modelling, size effect
-and characteristic-strength estimation, and physics-informed / Sobolev
-surrogates. Section~3 specifies the Virtual UTM, reduced meso teacher, $H^1$
-ensemble, adapters, and metrics in enough detail to reproduce the study from the
-text together with the open repository. Section~4 summarises datasets and
-protocols. Section~5 reports benchmarks, ablations, sweeps, and the two
-applications, with each table and figure interpreted rather than merely
-displayed. Sections~6--8 discuss implications, threats to validity, limitations,
-and conclusions. An archival reproducibility note closes the paper. Throughout, every numeric
-claim that appears in a table is taken from the frozen package; prose that
-interprets those numbers does not replace them. Where the frozen evidence is
-thin---four-draw sweeps, consistency-only Vu $K_m$ checks, literature ABAQUS
-hour estimates---the text says so beside the claim instead of deferring all
-caveats to the limitations list alone. That discipline is what makes a shorter
-numeric package usable as a longer journal narrative without inventing data.
+Roadmap. Section~\ref{sec:theory} states assumptions, the specimen map, series
+coupling, and the discrete snap-back identity. Section~\ref{sec:methods}
+specifies the surrogate, adapters, seeds, and metrics.
+Section~\ref{sec:data} summarises datasets and protocols.
+Section~\ref{sec:results} reports benchmarks, ablations, sweeps, snap-back
+consistency, and Virtual Monte Carlo $\fck$ augmentation.
+Section~\ref{sec:discussion} discusses implications and threats to validity;
+Section~\ref{sec:limitations} lists limitations; Section~\ref{sec:conclusions}
+states the physical picture and open experimental gaps.
 
 %% ============================================================
-\section{Related work}
+\section{Theoretical formulation}
+\label{sec:theory}
 %% ============================================================
-\subsection{Machine compliance, snap-back, and controlled softening}
-Structural stability theory treats the specimen and testing frame as a series
-system whose post-peak controllability depends on the relative stiffness of the
-machine and the softening specimen~\cite{BazantCedolin1991}. When the magnitude
-of the specimen's post-peak tangent stiffness exceeds the machine stiffness, the
-equilibrium path can snap back in displacement space even though the material
-softening curve itself is unique. Experimental practice has long recognised that
-recording the complete post-failure branch requires adequate servo-control and
-machine stiffness~\cite{Rokugo1986}. Crack-band and fictitious-crack
-regularisations~\cite{BazantOh1983,Hillerborg1976} make softening
-computationally well-posed by introducing a fracture-energy length scale, but
-they do not remove the laboratory fact that external LVDT gauges see frame
-extension and seating contributions. Ignoring that mixture of strain measures
-during calibration produces constitutive parameters that are secretly
-setup-dependent. The present Virtual UTM therefore treats $K_m$ and bedding as
-first-class identified parameters on the apparent strain axis rather than
-absorbing them into a spurious constitutive law.
+\subsection{Assumptions and notation}
+\label{sec:assumptions}
+We work under quasi-static, uniaxial loading. The teacher is a reduced
+three-phase lattice / fibre-bundle solver (96 fibres; aggregate, interfacial
+transition zone, mortar), not a geometry-resolved three-dimensional continuum
+meso-finite-element mesh and not a laboratory measurement. Damage constraints
+$\sigma(0)=0$, $D(0)=0$, $0\le D<1$, and $\mathrm{d}D/\mathrm{d}s\ge 0$ are
+architectural. Throughout, Meso-GT denotes a fresh independent run of that
+training solver.
 
-\subsection{Concrete damage, plasticity, and lattice meso-models}
-Continuum damage~\cite{Mazars1986} and plastic-damage
-models~\cite{Lubliner1989,LeeFenves1998} remain the backbone of structural
-concrete analysis, providing tension/compression asymmetry, stiffness
-degradation, and plastic compaction in a form compatible with large-scale finite
-elements. Their calibration, however, still typically assumes that the measured
-axial strain equals specimen strain. At the meso-scale, confinement-shear lattice
-models resolve tension/compression asymmetry and confinement through discrete
-interactions among aggregate-scale particles and connecting
-struts~\cite{Cusatis2003a,Cusatis2003b}. Such models motivate the qualitative
-ingredients of our teacher---phase heterogeneity, confinement, and softening---but
-a production Monte Carlo loop cannot afford a freshly meshed lattice solve for
-every draw. Our Phase-2 teacher is therefore intentionally \emph{reduced}: a fixed
-96-fiber bundle with three phase labels, continuum damage softening, and
-closed-form confinement/size factors, not a geometry-resolved 3D continuum
-meso-FEM mesh and not an experimental digital volume correlation field. This
-distinction matters wherever ``Meso-GT'' appears below: agreement with Meso-GT is
-consistency with the teacher, not proof against laboratory snap-back.
+Notation is fixed as follows. The integer $K$ is the few-shot calibration count.
+Frame stiffness $\Km$ and specimen tangent stiffness $\Ks$ are in kN/mm.
+Critical stiffness is $\Kmcrit=\max\{-\Ks: \Ks<0\}$. Solver / surrogate target
+strength is $\fcu$; snap-back table grades use $\fc$; characteristic strength
+$\fck$ is the empirical fifth-percentile peak of a laboratory batch. These
+symbols are never interchanged.
 
-\subsection{Size effect and characteristic strength from small samples}
-Blunt-fracture size effect theory predicts strength reduction with structural
-size for geometrically similar specimens when the fracture process zone is not
-negligible relative to the specimen
-size~\cite{BazantSizeEffect}. Codes translate laboratory peaks into
-characteristic values using fractile estimators and design-assisted-by-testing
-rules~\cite{EN1990,EN1992,ISO12491,GB50010}. EN\,1990 Annex~D, in particular,
-introduces $k_n(K)$ factors that grow as the number of tests shrinks, encoding
-both the 5\% fractile and a confidence requirement. Gaussian $1.645s$ estimators
-target the same fractile under a normality assumption but ignore that confidence
-loading; they are therefore less conservative and often win MAE contests while
-losing coverage contests. Vu et~al.\ revisit characteristic compressive strength
-with open multi-size cylinder data and make the underlying curves
-available~\cite{Vu2020DIB}---a prerequisite for reproducible few-shot studies.
-Our Application~5.2 places Virtual Monte Carlo between these estimators: it can
-emit full-curve envelopes that peak-only formulas cannot, yet it must still be
-scored on MAE \emph{and} conservative coverage \emph{and} envelope coverage
-without assuming a nominal $90\%$ band.
-
-\subsection{PINNs and Sobolev training for constitutive surrogates}
-PINNs embed residual physics into neural
-approximation~\cite{Raissi2019}, and broader physics-informed machine learning
-surveys the same philosophy across operators, uncertainty, and hybrid
-models~\cite{Karniadakis2021}. For constitutive surrogates the ``physics'' may
-enter as hard architectural constraints (e.g.\ $\sigma(0)=0$, monotone damage),
-soft residual penalties, or Sobolev matching of derivatives. Sobolev training
-matches function values and derivatives and improves gradient-sensitive
-tasks~\cite{Czarnecki2017}. Snap-back critical stiffness is precisely such a
-task: $K_{m,\mathrm{crit}}$ depends on the steepest post-peak slope, so a model
-with excellent $C^0$ stress RMSE can still be useless for stability screening if
-its softening branch oscillates. We therefore fine-tune a $C^0$-anchored
-Meso-PINN with $H^1$, mild $H^2$, Laplacian, rate total-variation, and
-steepest-slope losses, while keeping thermodynamic constraints architectural.
-The empirical ablation against a pure $C^0$ baseline (Table~\ref{tab:E0}) is the
-quantitative justification for that design choice. We do not claim that Sobolev
-training is novel in machine learning; we claim that, for this snap-back index
-and this frozen teacher, omitting it fails catastrophically while including it
-recovers usable MAPE without destroying Phase-2 $R^2$. That is an engineering
-result about constitutive surrogates, not a new optimisation theorem.
-
-\subsection{Gap addressed by this paper}
-Relative to the literature above, the missing combination is a single open stack
-that (i)~publishes a reduced but auditable meso teacher, (ii)~exports an $H^1$
-surrogate with hard thermodynamic constraints, (iii)~identifies machine coupling
-on real LVDT data, and (iv)~evaluates both snap-back indices and few-shot
-$f_{ck}$ envelopes under explicitly limited ground truths. The present work
-targets that combination and accepts the corresponding honesty obligations.
-
-%% ============================================================
-\section{Methodology}
-%% ============================================================
-\subsection{Virtual UTM apparatus}
-The Virtual UTM is a TypeScript / React / Three.js application that renders
-compression and tension fixtures, advances a quasi-static loading program, and
-evaluates the frozen Meso-PINN constitutive engine on a fixed strain grid
-(Figs.~\ref{fig:fig0a}--\ref{fig:fig0b}). The front-end owns specimen geometry,
-platen contact visualisation, and export of stress--strain histories; the
-numeric constitutive path is delegated to the same weight file consumed by
-Python, so browser demos cannot silently drift from paper tables. Studio-white
-publication captures use the URL flags \texttt{?bg=white\&clean=1}. Unit tests
-under \texttt{src/physics} and \texttt{src/sim} lock series-spring snap-back
-identities, CSV export, and surrogate forward parity. The released package
-reproduces \texttt{npm test} ($35/35$) against the same weights consumed by the
-Python research stack, ensuring a single numeric source of truth.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.85\columnwidth]{fig0a_utm_compression/fig0_utm_white_compression.png}
-\caption{Virtual UTM --- studio-white compression framing (methods apparatus).}
-\label{fig:fig0a}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.85\columnwidth]{fig0b_utm_tension/fig0_utm_white_tension.png}
-\caption{Virtual UTM --- studio-white tension framing (methods apparatus).}
-\label{fig:fig0b}
-\end{figure}
-
-\subsection{Reduced meso-scale teacher and synthetic database}
-\label{sec:meso}
-Phase-2 trajectories are generated by
-\texttt{research/meso\_db/meso\_solver.py}. The solver is a confinement-aware
-lattice fiber-bundle with $N_{\mathrm{fibers}}=96$ and $N_{\mathrm{steps}}=160$.
-Each fiber is labelled as mortar, ITZ, or aggregate. ITZ volume fraction is tied
-to aggregate packing through $\phi_{\mathrm{ITZ}}\approx 0.32\,\varphi_{\mathrm{agg}}$
-(clipped), after which fibers receive phase-dependent stiffness and strength
-multipliers (aggregate stiff/strong; ITZ weakened by $\alpha_{\mathrm{ITZ}}$;
-mortar baseline). Continuum damage with fracture-energy softening closes the
-constitutive response; Weibull-distributed fiber strengths inject meso
-variability. End-friction confinement and a mild Ba{\v{z}}ant-like size factor
-modulate peak strength as closed-form functions of $\mu$ and $L$.
-
-What is \textbf{reduced} about this teacher: it does not discretise a 3D voxel
-or tetrahedral meso-structure; it does not resolve explicit crack surfaces in
-physical space; and it is not a laboratory measurement. Throughout, independent
-re-runs of this solver are called Meso-GT. Analytical baselines include GB /
-Hognestad-type envelopes~\cite{GB50010,Hognestad1951}.
-
-Database generation (\texttt{generate\_database.py}) draws Latin Hypercube
-samples ($N_{\mathrm{LHS}}=60$) over
-$f_{cu}\in[20,80]$\,MPa, $\mu\in[0.02,0.45]$,
-$\varphi_{\mathrm{agg}}\in[0.25,0.50]$, $\alpha_{\mathrm{ITZ}}\in[0.45,0.85]$,
-$K_m\in[180,900]$\,kN/mm, and $L\in\{100,150,200\}$\,mm, with two stochastic
-seeds per mode (compression/tension), yielding on the order of $240$
-trajectories in \texttt{dataset\_v1.json}. Mean modulus, tensile strength, and
-fracture energy inside the solver follow GB-like closed forms of $f_{cu}$ (see
-\texttt{\_E0}, \texttt{\_ft}, \texttt{\_Gf} in \texttt{meso\_solver.py}), so the
-teacher is intentionally engineered rather than inverted from a specific
-commercial FEM deck. Thermodynamic audits require $\sigma(0)=0$, positive
-observed modulus, monotone damage in $[0,1]$, and non-negative dissipation
-increments; trajectories failing the audit are rejected before surrogate
-training. Because the teacher already embeds series $K_m$ as an optional
-parameter, the later Virtual UTM can either consume specimen-axis curves or
-re-apply machine coupling on the LVDT axis without changing the frozen PINN
-weights.
-
-\subsection{$H^1$ Sobolev Meso-PINN architecture}
-\label{sec:pinn}
-\paragraph{Network.}
-Two dedicated five-member ensembles (compression / tension) map six normalized
-static inputs
+\subsection{Specimen constitutive map}
+\label{sec:constitutive}
+On the unit grid $s\in[0,1]$ with $N_{\mathrm{grid}}=64$, damage rates are
+integrated so that $D(0)=0$ exactly,
 \begin{equation}
-\mathbf{x}=\Bigl(
-\tfrac{f_{cu}}{80},\;
-\tfrac{L}{200},\;
-\tfrac{\mu}{0.45},\;
-\tfrac{\varphi_{\mathrm{agg}}-0.25}{0.25},\;
-\tfrac{\alpha_{\mathrm{ITZ}}-0.45}{0.40},\;
-\tfrac{K_m}{900}
-\Bigr)
+D(s)=1-\exp\Bigl(-\int_0^s \mathrm{softplus}\bigl(r(\tau)\bigr)\,
+\mathrm{RATE\_SCALE}\,\mathrm{d}\tau\Bigr).
 \end{equation}
-through a tanh MLP of hidden width $96$ to a fixed $N_{\mathrm{grid}}=64$-point
-output. Damage rates on the unit grid $s\in[0,1]$ are obtained by softplus heads
-scaled by $\texttt{RATE\_SCALE}=6$, integrated so that $D(0)=0$ exactly:
+Stress is reconstructed from an effective modulus head and a bounded residual,
 \begin{equation}
-D(s)=1-\exp\Bigl(-\int_0^s \mathrm{softplus}(r(\tau))\,\mathrm{d}\tau\Bigr).
+\begin{aligned}
+E_{\mathrm{eff}}&=E_0\bigl(0.25+\mathrm{softplus}(y_E)\bigr),\\
+\sigma(s)&=\max\bigl(0,\,(1-D)\,E_{\mathrm{eff}}\,\varepsilon(s)
++f_{\mathrm{ref}}\tanh(r_{\mathrm{res}})\,0.22\,s\,D\bigr),
+\end{aligned}
+\label{eq:sigma}
 \end{equation}
-Stress is reconstructed from an effective modulus head and damage; an aleatoric
-softplus head predicts heteroscedastic noise. Architectural constraints enforce
-$\sigma(0)=0$, monotone $D$, and non-negative dissipation. Consequently the
-reported $0.00\%$ ``thermodynamic violation'' rate is largely
-\textbf{architectural}, not an independent physics validation against new
-experiments.
+with $\sigma(0)=0$ by construction. Equation~\eqref{eq:sigma} is the implemented
+forward map, not a variational statement. At inference, compression curves pass
+a fixed two-pass three-point post-peak smoother; tension curves may apply a
+bounded tail polish that multiplies deep post-peak stress by an exponential decay
+in $s$ while preserving the peak. The teacher compression softening envelope
+uses a confinement-dependent residual plateau
+$\mathrm{residual}=0.12+0.35\,\mu_{\mathrm{platen}}$, which later limits how
+closely coupled predictions can follow laboratory curves that fall toward zero.
 
-\paragraph{Loss terms and weights (compression $H^1$ fine-tune).}
-Training minimises a composite loss documented in
-\texttt{train\_surrogate.py} / \texttt{h1\_metrics.json}. Let
-$\hat\sigma,\sigma^\star$ be prediction and Meso-GT stress on the grid,
-$f_{\mathrm{ref}}$ a strength scale, and $w_i$ a peak/post-peak weighting mask.
-The $C^0$ block comprises weighted stress/damage MSE, peak and area ($G_f$ proxy)
-errors, soft peak-strain alignment, and a heteroscedastic NLL term. For
-compression fine-tuning the internal $C^0$ weights are
-$(w_\sigma,w_D,w_{\mathrm{peak}},w_{\mathrm{area}})=(55,10,10,6)$ with an
-additional peak-strain penalty of $1.5$; a near-peak mask multiplies selected
-grid weights by $4$ and post-peak weights by $1.4$. During $H^1$ fine-tuning a
-strong $C^0$ stress anchor against the frozen baseline prediction is added with
-$\lambda_{C^0\mathrm{-anchor}}=280$, which is what keeps Phase-2 $R^2$ from
-collapsing while slopes move. Derivative-aware terms are:
-\begin{align}
-\mathcal{L}_{H^1}&=\lambda_{H^1}\,\mathbb{E}\bigl[w^{H^1}(\partial_\varepsilon\hat\sigma-\partial_\varepsilon\sigma^\star)^2\bigr],
-&\lambda_{H^1}&=0.8,\\
-\mathcal{L}_{H^2}&=\lambda_{H^2}\,\mathbb{E}\bigl[(\partial^2_\varepsilon\hat\sigma-\partial^2_\varepsilon\sigma^\star)^2\bigr],
-&\lambda_{H^2}&=0.25,\\
-\mathcal{L}_{\mathrm{TV}}&=\lambda_{\mathrm{TV}}\,\mathbb{E}\bigl[(\Delta r)^2\bigr],
-&\lambda_{\mathrm{TV}}&=0.25,\\
-\mathcal{L}_{K_s}&=\lambda_{K_s}\bigl(K_s^{\mathrm{hat}}-K_s^{\star}\bigr)^2,
-&\lambda_{K_s}&=14,\\
-\mathcal{L}_{\mathrm{Lap}}&=\lambda_{\mathrm{Lap}}\,\mathbb{E}\bigl[w^{\mathrm{Lap}}(\Delta^2\hat\sigma)^2\bigr],
-&\lambda_{\mathrm{Lap}}&=6,
-\end{align}
-where $K_s=\max_{\mathrm{post}}|\mathrm{d}\sigma/\mathrm{d}\varepsilon|$ is the
-steepest post-peak slope (the geometric factor $A/L$ cancels in the
-$K_{m,\mathrm{crit}}$ ratio). Post-peak segments are up-weighted inside
-$\mathcal{L}_{H^1}$ and $\mathcal{L}_{\mathrm{Lap}}$ precisely because snap-back
-indices live there. All tension Sobolev weights are zero: tension members remain
-frozen at the $C^0$ checkpoint, reflecting that the snap-back application studied
-here is compression-dominated.
-
-\paragraph{Optimisation and ensemble aggregation.}
-Members are trained with Adam on analytic back-propagation through the curve map
-(not through a black-box ODE solver). Compression $H^1$ fine-tuning initialises
-from a frozen $C^0$ ensemble so that the strong anchor can preserve Phase-2 $R^2$
-near the baseline while slopes improve. After training, a scalar temperature $T$
-is calibrated on validation coverage (target near $92$--$93\%$ in
-\texttt{calibrate\_temperature}); predictive standard deviation combines
-epistemic member scatter and aleatoric heads as
-$T\sqrt{s_{\mathrm{ep}}^2+s_{\mathrm{al}}^2}$. Ensemble means are used for
-point metrics; the same members feed $95\%$ snap-back envelopes.
-
-\paragraph{Splits, seed, and inference smoother.}
-Held-out Phase-2 splits use $21$ compression + $21$ tension trajectories
-(42 total; IDs in \texttt{train\_meta.json}). Evaluation protocols for
-Sim-to-Real, snap-back, and Virtual MC use seed~$42$ as recorded in
-\texttt{FINAL\_FREEZE\_MANIFEST.md}. At inference, a fixed
-\textbf{2-pass 3-point post-peak smoother} is applied in both Python and
-TypeScript forward passes; Sobolev losses are computed on the unsmoothed network
-during training (\texttt{predict\_curve(..., smooth=False)}). The smoother
-suppresses high-frequency sawteeth that would otherwise inflate
-$\max|\mathrm{d}\sigma/\mathrm{d}\varepsilon|$, but it also entangles attribution:
-no frozen ablation isolating smoother versus Sobolev contributions to
-$K_{m,\mathrm{crit}}$ error is present in the release, so we do not claim one.
-Frozen file:
-\texttt{virtual\_utm/src/sim/surrogateWeights.json}
-(MD5 \texttt{0170b8c0510199986d791d80a17f209c}).
-
-\subsection{Material-only versus machine-coupled adapters}
-\label{sec:adapter}
-Few-shot adapters map frozen PINN specimen curves onto laboratory records.
-\paragraph{Material adapter.}
-A compact residual adapter (\texttt{calibrate\_sim2real.py}) starts from a frozen
-PINN curve $(\sigma_0(s),D_0(s))$ and introduces strength, modulus, and
-peak-strain gains $(\gamma_f,\gamma_E,\gamma_\varepsilon)$. A non-negative damage
-residual is expanded on four Gaussian bumps centred at
-$s\in\{0.2,0.4,0.6,0.8\}$ with width $0.16$; the residual rate is integrated so
-that adapted damage remains monotone with $D(0)=0$. The stress shape is
-peak-normalised, optionally warped in $s$ by $\gamma_\varepsilon$, toe-scaled by
-$\gamma_E$ on the pre-peak branch, and rescaled to $\gamma_f$ times the PINN
-peak. An optional bridge term (enabled for Marcos-Meson SFRC CMOD) adds a fiber
-residual
-$b\,\sigma_{\mathrm{peak}}(1-\mathrm{e}^{-10s})(1-s)^{p}$,
-and may blend toward a calibration-only mean shape template with weight
-$\mathrm{blend}=0.55$ when enabled. Parameters are initialised from median
-peak/toe ratios on the $K$ calibration curves and refined by coordinate descent
-on a normalised squared loss; no blind-test curve enters that loss. UQ on the
-lab axis uses
-$\mathrm{std}\approx u\,|\varepsilon|+\lfloor\cdot\rfloor\,\sigma_{\mathrm{res}}$
-with fitted residual floor $\lfloor\cdot\rfloor$ chosen to match a coverage
-target on the calibration set only.
-
-\paragraph{Machine-coupled adapter.}
-Machine coupling augments the material adapter with frame compliance and bedding
-(\texttt{machine\_coupled.py}). With specimen strain $\varepsilon_s$, stress
-$\sigma$, area $A$ (mm$^2$), and gauge $L$ (mm),
+\subsection{Series coupling to frame and bedding}
+\label{sec:coupling}
+With specimen strain $\varepsilon_s$, stress $\sigma$, area $A$~(mm$^2$), and
+gauge length $L$~(mm), the apparent LVDT strain is
 \begin{equation}
 \varepsilon_{\mathrm{app}}
 =
@@ -436,205 +187,306 @@ $\sigma$, area $A$ (mm$^2$), and gauge $L$ (mm),
 +
 \varepsilon_{\mathrm{bedding}}(\sigma)
 +
-\frac{\sigma A}{K_m\,1000\,L},
+\frac{\sigma A}{\Km\,1000\,L},
 \label{eq:lvdt}
 \end{equation}
-where $K_m$ is in kN/mm. Bedding is a saturating seating term
+where $\Km$ is in kN/mm. Bedding is a saturating seating term
 \begin{equation}
 \varepsilon_{\mathrm{bedding}}(\sigma)
 =
 \varepsilon_{b0}\,s_L
 \Bigl(1-\mathrm{e}^{-k_b\,\sigma/\sigma_{\mathrm{peak}}}\Bigr),
 \end{equation}
-with gauge-length scale $s_L=(L_{\mathrm{ref}}/L)^{0.9}$ clipped to
-$[0.25,1.6]$. Material-only evaluation omits the last two terms of
-\eqref{eq:lvdt} and therefore exposes peak-strain offsets when the laboratory
-axis includes seating/frame stretch. Identification uses coordinate descent on
-$K$ calibration curves with strict held-out blind splits (seed~$42$). In the
-machine-coupled fit, an initial peak-strain gap between material-adapted PINN
-curves and laboratory LVDT peaks is split approximately $55\%/45\%$ into bedding
-versus frame compliance before local refinement of
-$(K_m,\varepsilon_{b0},k_b)$ jointly with the material gains. Predictions are
-finally interpolated onto the laboratory strain axis for metric evaluation, so
-that RMSE/$R^2$ always refer to the same physical abscissa used by the
-experimentalist.
+with gauge-length scale $s_L=\mathrm{clip}\bigl((L_{\mathrm{ref}}/L)^{0.9},0.25,1.6\bigr)$.
+As $\Km\to\infty$, the compliance term vanishes and
+$\varepsilon_{\mathrm{app}}\to\varepsilon_s+\varepsilon_{\mathrm{bedding}}$; with
+bedding removed, the specimen axis is recovered. That limiting statement is an
+analytical identity of~\eqref{eq:lvdt}. Parametric sweeps include a labelled
+$\Km=\infty$ curve as a numerical illustration of the identity; it is not a new
+laboratory verification.
 
-\subsection{Evaluation metrics and uncertainty}
-Curve agreement on a prescribed strain axis is summarised by RMSE, coefficient
-of determination $R^2$, peak stress error, peak-strain error, and empirical UQ
-coverage of held-out points (fraction of laboratory points lying inside the
-predictive band). Thermodynamic violation rate counts trajectories that break
-architectural constraints; under the released stack this rate is zero whenever
-the constrained forward map is used, which is why we label it architectural.
-Snap-back uses the series-spring criterion of Sec.~\ref{sec:snapback} with mean
-and $95\%$ ensemble boundaries
-$K_{m,\mathrm{crit}}^{95\%}=\bar{K}_{m,\mathrm{crit}}+1.96\,s$.
-Classifier metrics on straddling benchmarks report accuracy, precision, recall,
-and false-safe rate (predict Stable when the reference snaps). Characteristic
-strength estimators are scored by MAE/RMSE/bias against the full-batch empirical
-5th-percentile peak, conservative coverage
-$\mathbb{P}(\hat f_{ck}\le f_{ck,\mathrm{true}})$, and---for Virtual
-envelopes---pointwise 5--95\% band coverage of held-out curves together with
-pinball losses at $q_{05}/q_{50}/q_{95}$. Wall-clock figures for Virtual MC are
-measured on the released scripts; ABAQUS contrasts are not.
+Identified $\Km$ is an effective fitting parameter on the LVDT axis, not a
+measured machine property. In Virtual Monte Carlo blind draws it hits the upper
+clip $6000$\,kN/mm in 27 of 180 draws (median $\approx 732$\,kN/mm). The
+$55\%/45\%$ bedding/frame split of the initial peak-strain gap is a heuristic
+initialisation refined by coordinate descent.
+
+\subsection{Snap-back criterion and discrete stencil}
+\label{sec:snapback-theory}
+On consecutive strain-grid pairs, identical for the surrogate and Meso-GT,
+\begin{equation}
+\begin{aligned}
+K_{s,i}
+&=
+\frac{A}{L}\frac{\Delta\sigma_i}{\Delta\varepsilon_i}\frac{1}{1000}
+\quad[\mathrm{kN/mm}],\\
+\Delta\delta_{\mathrm{tot},i}
+&=
+L\,\Delta\varepsilon_i+\frac{A\,\Delta\sigma_i}{1000\,\Km}
+\quad[\mathrm{mm}],
+\end{aligned}
+\label{eq:stencil}
+\end{equation}
+and
+\begin{equation}
+\Kmcrit=\max\{-K_{s,i}:K_{s,i}<0\}.
+\end{equation}
+Under this stencil and a strict inequality, algebraic snap-back
+($\Km<\Kmcrit$) is equivalent to geometric reversal
+($\min_i\Delta\delta_{\mathrm{tot},i}<0$). That equivalence is an analytical
+identity of the discrete series-spring stencil; released checks report zero
+mismatches on the phase map. Snap-back requires a negative post-peak specimen
+tangent whose magnitude exceeds $\Km$. If all post-peak $K_{s,i}\ge 0$, then
+$\Kmcrit=0$ and the algebraic criterion never fires.
+
+Ensemble aggregation follows the implementation: the reported mean $\Kmcrit$ is
+taken from the ensemble-mean stress--strain curve; the scatter $s$ is the
+population standard deviation ($\mathrm{ddof}=0$) of the five member-wise
+$\Kmcrit$ values; the one-sided conservative screen is
+$\Kmcrit^{95\%}=\overline{\Kmcrit}+1.96\,s$. The two-sided interval
+$\overline{\Kmcrit}\pm 1.96\,s$ is not physically bounded below when $s$ exceeds
+the mean (for example at $\fc=50$\,MPa, mean~$1254.5$\,kN/mm and
+std~$1308.3$\,kN/mm), so mean$-1.96s$ is negative. We therefore present the
+$95\%$ value only as a one-sided conservative screen.
+
+%% ============================================================
+\section{Methods}
+\label{sec:methods}
+%% ============================================================
+\subsection{Virtual UTM apparatus}
+The Virtual UTM is a TypeScript / React / Three.js application that renders
+compression and tension fixtures, advances a quasi-static loading programme, and
+evaluates the frozen constitutive engine on a fixed strain grid
+(Fig.~\ref{fig:fig0}). The front end owns specimen geometry and export of
+stress--strain histories; the numeric path uses the same weight file as the
+Python stack.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig0_utm_overview/fig0_utm_overview.png}
+\caption{Virtual UTM apparatus under studio-white capture.
+(a)~Compression framing.
+(b)~Tension framing.
+Both panels share the same quasi-static controller and frozen constitutive
+weights.}
+\label{fig:fig0}
+\end{figure}
+
+\subsection{Reduced meso-scale teacher}
+\label{sec:meso}
+Trajectories are generated by the confinement-aware lattice fibre-bundle in
+\texttt{meso\_solver.py} ($N_{\mathrm{fibers}}=96$, $N_{\mathrm{steps}}=160$).
+Phase labels, Weibull fibre strengths, end-friction confinement, and a mild
+size factor modulate the response. Database generation draws Latin Hypercube
+samples over $\fcu$, $\mu$, $\varphi_{\mathrm{agg}}$, $\alpha_{\mathrm{ITZ}}$,
+$\Km$, and $L$ as archived with the release. Thermodynamic audits reject
+trajectories that break $\sigma(0)=0$, positive modulus, monotone damage, or
+non-negative dissipation before surrogate training.
+
+\subsection{Constrained $H^1$ meso surrogate}
+\label{sec:pinn}
+Two dedicated five-member ensembles (compression / tension) map six normalised
+static inputs through a tanh multilayer perceptron with \emph{two hidden layers
+of width 96} to the $N_{\mathrm{grid}}=64$ output heads of
+Section~\ref{sec:constitutive}. Softplus damage-rate heads use
+$\mathrm{RATE\_SCALE}=6$.
+
+Training minimises the implemented composite loss in
+\texttt{train\_surrogate.py}. The $C^0$ block uses physics-normalised weighted
+stress and damage errors, peak and area ($G_f$ proxy) terms, soft peak-strain
+alignment, and a heteroscedastic negative log-likelihood; compression
+$H^1$ fine-tuning adds a strong $C^0$ anchor
+($\lambda_{C^0\mathrm{-anchor}}=280$) against the frozen baseline curve. Displayed
+Sobolev equations in related literature are often schematic; the implemented
+derivative terms normalise and clip as follows. Forward-difference slope errors
+are divided by $\max(|\mathrm{d}\sigma^\star/\mathrm{d}\varepsilon|,0.35\,
+\mathrm{slope\_scale})$ and clipped to $[-8,8]$, with post-peak and negative-slope
+weights ($\lambda_{H^1}=0.8$). Analogous normalised curvature
+($\lambda_{H^2}=0.25$), damage-rate total variation ($\lambda_{\mathrm{TV}}=0.25$),
+steepest post-peak slope match ($\lambda_{K_s}=14$), and post-peak Laplacian
+smoothness of $\sigma/f_{\mathrm{ref}}$ ($\lambda_{\mathrm{Lap}}=6$) complete the
+compression fine-tune. All tension Sobolev weights are zero. Members use Adam on
+analytic back-propagation through the curve map; a scalar temperature $T$ is
+calibrated on validation coverage. Ensemble means feed point metrics; the same
+members feed snap-back envelopes.
+
+Held-out surrogate scores use 21 compression and 21 tension trajectories from
+the same reduced generator; they are not external laboratory generalisation.
+Training uses seed~$11$ (tension seed~$14$). Inference applies the compression
+smoother in both Python and TypeScript; Sobolev losses are computed on the
+unsmoothed network during training.
+
+\subsection{Material-only and machine-coupled adapters}
+\label{sec:adapter}
+Few-shot adapters map frozen specimen curves onto laboratory records. The
+material adapter introduces strength, modulus, and peak-strain gains together
+with a non-negative damage residual on four Gaussian bumps, fitted by coordinate
+descent on calibration curves only. Machine coupling augments that fit with
+$\Km$ and bedding through~\eqref{eq:lvdt}, then interpolates predictions onto the
+laboratory strain axis.
+
+Laboratory-axis uncertainty uses
+\begin{equation}
+\mathrm{std}_2 = u\,e_p + f\,\sigma_{\mathrm{res}},
+\label{eq:uq}
+\end{equation}
+where $e_p$ is the ensemble half-width on the lab axis, $u$ is
+\texttt{uq\_scale}, $f$ is \texttt{resid\_floor}, and $\sigma_{\mathrm{res}}$ is
+\texttt{resid\_std}. The residual floor is tuned on calibration coverage only.
+Equation~\eqref{eq:uq} replaces any formula that substitutes $|\varepsilon|$ for
+$e_p$.
+
+\subsection{Seeds, splits, and metrics}
+Ablation~A in-size blinds use \texttt{split\_blind(..., seed=16)}. Cross-size
+calibration is the fixed construction
+$\mathrm{cal}_{\mathrm{cross}}=\mathrm{vu40}[:4]+\mathrm{vu70}[:2]$ with
+$\mathrm{test}_{\mathrm{cross}}=\mathrm{vu}_{\mathrm{large}}$; the $70$\,mm
+records enter calibration to mix sizes and are not a seed-$42$ random split.
+Ablation~C uses seed~$100+17K+\mathrm{draw}$ with four draws in the released
+report. Snap-back verification and Virtual Monte Carlo use seed~$42$ with the
+mix/draw/Monte Carlo branches archived in the scripts.
+
+Curve metrics are RMSE, $R^2$, peak and peak-strain errors, and empirical
+uncertainty coverage. Snap-back uses the mean and one-sided $95\%$ boundaries of
+Section~\ref{sec:snapback-theory}. Characteristic-strength estimators are scored
+by MAE against the full-batch empirical fifth-percentile peak, conservative
+coverage $\mathbb{P}(\hat\fck\le\fck^{\mathrm{true}})$, and, for Virtual
+envelopes, pointwise 5--95\% band coverage of held-out curves. Virtual Monte
+Carlo wall-clock is measured; three-dimensional meso-FEM hour estimates are
+literature contrasts only.
 
 %% ============================================================
 \section{Datasets and experimental protocol}
+\label{sec:data}
 %% ============================================================
-\paragraph{Synthetic Meso-GT.}
-Phase-2 database and held-out IDs as above; unconstrained MLP baselines in
-Ablation~B share the same splits.
+Synthetic Meso-GT uses the database and held-out identifiers archived with the
+release; unconstrained baselines in Ablation~B share the same splits.
 
-\paragraph{Vu et~al.\ (2020) compression~\cite{Vu2020DIB}.}
-Primary Sim-to-Real corpus. Ablation~A reports in-size $40\times80$\,mm
-(K=5$\rightarrow$13 blind) and cross-size $110\times220$ / $160\times320$\,mm
-transfers. Application~5.2 uses full B1 batches (mixes C/F/M, $N=44/46/44$) with
-empirical $f_{ck,\mathrm{true}}=33.26/42.95/41.39$\,MPa. Vu does not publish
-nominal hydraulic-press $K_m$.
+Vu et~al.\ (2020) compression~\cite{Vu2020DIB} is the primary Sim-to-Real
+corpus: in-size $40\times 80$\,mm and cross-size $110\times 220$ /
+$160\times 320$\,mm transfers, plus full B1 batches (mixes C/F/M,
+$N=44/46/44$) with empirical $\fck^{\mathrm{true}}=33.26/42.95/41.39$\,MPa. Vu
+does not publish nominal hydraulic-press $\Km$. Marcos-Meson et~al.\
+(2021)~\cite{MarcosMeson2021} provide an out-of-distribution steel-fibre CMOD
+check. Xiong~(2026)~\cite{Xiong2026Mendeley} supplies plain-tension peak-range
+checks only.
 
-\paragraph{Marcos-Meson et~al.\ (2021) CMOD~\cite{MarcosMeson2021}.}
-OOD SFRC tension/CMOD honesty check (K=3$\rightarrow$7 blind) with optional
-fiber bridge; machine coupling is not claimed for this mode.
-
-\paragraph{Xiong plain tension~\cite{Xiong2026Mendeley}.}
-Peak-range honesty only (lab peaks $2.39$--$3.56$\,MPa); not used as a
-calibrated tension constitutive benchmark.
-
-\paragraph{Protocol hygiene.}
-All blind splits are drawn with seed~$42$ and never leak into adapter fitting.
-Phase-4 scripts write machine-readable JSON/CSV under
-\texttt{research/phase4/}; the numeric tables in \texttt{tex/tables/} are
-verbatim extracts from \texttt{PHASE4\_PAPER\_PACKAGE.md}. Figures are frozen
-publication renders (PNG/PDF/SVG) corresponding to those same runs. No table
-number in this manuscript was re-estimated by hand.
-
-\paragraph{Virtual MC draw protocol.}
 For each mix and each $K\in\{3,5\}$, thirty disjoint calibration subsets are
-drawn without replacement from the B1 batch. On every draw the machine-coupled
-adapter is re-fit using only those $K$ curves; $1000$ Virtual UTM trajectories
-are then sampled; $\hat f_{ck}$ is the 5th percentile of virtual peaks; and the
-5--95\% pointwise stress band is scored on the held-out curves of that draw.
-Traditional estimators use the same $K$ peaks only. Pooling over three mixes
-$\times$ thirty draws yields the $90$-draw metrics in Table~\ref{tab:E4}. Seeds
-for mix/draw/MC branches are derived from the global seed~$42$ as implemented in
-\texttt{run\_virtual\_augmentation\_fck.py}, so the CSV of blind draws is
-bit-reproducible on the released stack.
+drawn without replacement from the B1 batch. The machine-coupled adapter is
+re-fit on those $K$ curves only; $1000$ Virtual UTM trajectories are sampled;
+$\hat\fck$ is the fifth percentile of virtual peaks; and the 5--95\% pointwise
+band is scored on held-out curves. Traditional estimators use the same $K$ peaks
+only. Pooling over three mixes and thirty draws yields the ninety-draw metrics in
+Table~\ref{tab:E4}.
 
 %% ============================================================
 \section{Results}
+\label{sec:results}
 %% ============================================================
-\subsection{Phase-2 held-out meso benchmark}
-On the 42 held-out Meso-GT trajectories, physics-constrained $H^1$ Meso-PINN
-reports compression RMSE $1.129$\,MPa ($R^2=0.987$) and tension RMSE
-$0.090$\,MPa ($R^2=0.949$), with architectural thermo violation $0.00\%$
+\subsection{Held-out teacher benchmark}
+On the 42 held-out Meso-GT trajectories, the constrained $H^1$ surrogate attains
+compression RMSE~$1.129$\,MPa ($R^2=0.987$) and tension RMSE~$0.090$\,MPa
+($R^2=0.949$), with architectural thermodynamic-violation rate $0.00\%$
 (Fig.~\ref{fig:fig1}; Table~\ref{tab:ablationB}). Relative to the $C^0$ baseline
-in Table~\ref{tab:E0}, compression $R^2$ moves only from $0.9893$ to $0.9869$
-while RMSE moves from $1.073$ to $1.129$\,MPa: the Sobolev fine-tune therefore
-preserves curve fidelity to within a small tolerance while rewriting derivative
-behaviour. Tension metrics are unchanged by construction because tension weights
-remain frozen. These scores measure agreement with the reduced solver that
-generated the training distribution. They are necessary for trusting
-derivative-sensitive indices computed from the surrogate, but they are not
-laboratory constitutive validation. Fig.~\ref{fig:fig1} shows representative
-compression and tension overlays together with error summaries: the constrained
-ensemble tracks both pre-peak stiffness and post-peak softening branches of
-Meso-GT without the oscillatory artefacts that unconstrained MLPs exhibit in
-Ablation~B.
+(Table~\ref{tab:E0}), compression $R^2$ moves from $0.9893$ to $0.9869$ and RMSE
+from $1.073$ to $1.129$\,MPa, so slope repair preserves ordinary curve fidelity
+within a small tolerance. Tension metrics are unchanged because tension Sobolev
+weights remain zero. These scores measure agreement with the reduced generator;
+they are not laboratory constitutive validation.
+
+Compression overlays track pre-peak stiffness and post-peak softening of Meso-GT
+without the oscillatory artefacts seen for unconstrained multilayer perceptrons
+in Ablation~B. The tension panel remains visibly oscillatory on parts of the
+branch; any claim of oscillation-free reconstruction is therefore restricted to
+compression.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{fig1_synthetic_benchmark/fig1_synthetic_benchmark.png}
-\caption{Phase-2 synthetic meso-scale benchmark ($H^1$ Meso-PINN vs independent
-re-runs of the reduced Meso-GT solver).}
+\caption{$H^1$ constrained meso surrogate versus reduced Meso-GT on held-out
+teacher trajectories.
+(a),(b)~Compression stress--strain overlay and parity.
+(c),(d)~Tension overlay and parity.
+Solid curves: ensemble-mean prediction; shaded band: $95\%$ predictive interval;
+Meso-GT: fresh reduced-solver run. Dataset: synthetic teacher hold-out
+($21+21$ trajectories).}
 \label{fig:fig1}
 \end{figure*}
 
-\subsection{Ablation A --- machine coupling on Vu LVDT curves}
+\subsection{Machine coupling on Vu LVDT curves}
 \input{tables/table_a1}
 \input{tables/table_a2}
 
-Table~\ref{tab:ablationA_insize} shows that machine-coupled few-shot improves
-in-size ($40\times80$\,mm) blind RMSE from zero-shot $24.114$\,MPa to
-$10.789$\,MPa and raises $R^2$ to $0.398$. That $R^2$ is far from a highly
-accurate constitutive fit: residual scatter on the LVDT axis remains large.
-Peak error for machine-coupled ($3.79\%$) is slightly \emph{worse} than
-material-only ($3.05\%$), while peak-strain error improves ($31.81\%$ vs
-$65.30\%$), consistent with $K_m$/bedding absorbing seating and frame stretch
-rather than polishing peak stress. Cross-size generalization is stronger
-(Table~\ref{tab:ablationA_cross}): machine-coupled RMSE $3.933$\,MPa and
-$R^2=0.846$ (Fig.~\ref{fig:fig2}). UQ coverage rises to $89.63\%$ (in-size) and
-$100\%$ (cross-size) for the machine-coupled tier, indicating that residual
-calibration is at least self-consistent even when point RMSE remains imperfect.
+Machine-coupled few-shot adaptation reduces in-size ($40\times 80$\,mm) blind
+RMSE from zero-shot $24.114$\,MPa to $10.789$\,MPa and raises $R^2$ to $0.398$
+(Table~\ref{tab:ablationA_insize}). That $R^2$ is not a high-accuracy constitutive
+fit. Peak error for the coupled model ($3.79\%$) is slightly worse than
+material-only ($3.05\%$), while peak-strain error improves ($31.81\%$ versus
+$65.30\%$), consistent with $\Km$ and bedding absorbing seating and frame stretch.
+Relative to material-only RMSE~$18.107$\,MPa, the coupled RMSE~$10.789$\,MPa is
+about a $40\%$ reduction, not a factor-of-two gain. Cross-size transfer is
+stronger (Table~\ref{tab:ablationA_cross}): coupled RMSE~$3.933$\,MPa and
+$R^2=0.846$ (Fig.~\ref{fig:fig2}).
 
-Reading Table~\ref{tab:ablationA_insize} horizontally emphasises the role of each
-tier. The analytical GB/Hognestad baseline already achieves zero peak error by
-construction of its strength input, yet its RMSE ($12.055$\,MPa) and especially
-peak-strain error ($113.81\%$) show that an envelope law without machine coupling
-cannot sit on the LVDT axis of short cylinders. Zero-shot Meso-PINN is worse on
-RMSE ($24.114$\,MPa) because the teacher was never told about Vu seating.
-Material-only few-shot repairs peak stress (error $3.05\%$) but still leaves
-peak-strain error at $65.30\%$. Only machine coupling brings peak-strain error
-down to $31.81\%$ while cutting RMSE nearly in half relative to material-only.
-The remaining $R^2=0.398$ is the honest ceiling of the present adapter on
-in-size blinds.
+Uncertainty coverage rises to $89.63\%$ (in-size) and $100\%$ (cross-size) for
+the coupled tier. Those rates are reported together with mean band widths
+($34.06$\,MPa in-size; $34.36$\,MPa cross-size) and are not treated as
+self-consistency proof in isolation.
 
-OOD honesty: Marcos-Meson SFRC CMOD zero-shot RMSE $0.755$\,MPa vs
-few-shot+bridge $0.647$\,MPa~\cite{MarcosMeson2021}; Xiong plain direct-tension
-peaks $2.39$--$3.56$\,MPa with $53.8\%$ of zero-shot PINN peaks inside the lab
-range~\cite{Xiong2026Mendeley}. Fiber residuals and plain-tension peaks therefore
-remain partially captured at best.
+On individual traces, coupling improves peak location and peak strain relative
+to material-only tiers, yet the coupled post-peak branch can drop and then remain
+near a residual plateau (near $33$\,MPa on the illustrated in-size case) while
+the laboratory curve continues toward zero. That plateau is consistent with the
+teacher residual law in Section~\ref{sec:constitutive}.
+
+Out-of-distribution checks: Marcos-Meson steel-fibre CMOD zero-shot RMSE
+$0.755$\,MPa versus few-shot with bridge $0.647$\,MPa~\cite{MarcosMeson2021};
+Xiong plain direct-tension peaks $2.39$--$3.56$\,MPa with $53.8\%$ of zero-shot
+surrogate peaks inside the laboratory range~\cite{Xiong2026Mendeley}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{fig2_sim2real_curves/fig2_sim2real_curves.png}
-\caption{Real-data Sim-to-Real blind curves (Vu in-size / cross-size;
-Marcos-Meson CMOD).}
+\caption{Blind Sim-to-Real stress--strain comparisons on laboratory LVDT axes.
+(a)~Vu $40\times 80$\,mm in-size compression.
+(b)~Vu cross-size compression.
+(c)~Marcos-Meson steel-fibre CMOD.
+Curves compare zero-shot, material-only, and machine-coupled adapters where
+applicable; shaded bands are laboratory-axis predictive intervals from
+Eq.~\eqref{eq:uq}.}
 \label{fig:fig2}
 \end{figure*}
 
-Fig.~\ref{fig:fig2} makes the same hierarchy visible on individual traces:
-machine-coupled predictions track laboratory LVDT peaks and post-peak decay more
-closely than zero-shot or material-only tiers, yet local mismatches remain
-obvious on several in-size blinds---consistent with $R^2=0.398$ rather than with
-a visually perfect overlay narrative.
-
-\subsection{Ablation B --- physics guardrail}
+\subsection{Physics guardrail}
 \input{tables/table_b}
-Unconstrained MLP ensembles achieve thermo violation $100\%$ on the reported
-held-out modes and substantially worse RMSE/$R^2$ (compression RMSE $7.685$\,MPa
-and $R^2=0.567$; tension RMSE $0.357$\,MPa and $R^2=0.112$), whereas the
-constrained $H^1$ stack reports $0.00\%$ by construction
-(Table~\ref{tab:ablationB}). Peak errors and UQ coverage likewise favour the
-constrained model. The guardrail is therefore effective as an architectural
-filter on this held-out teacher distribution; it should not be misread as
-empirical proof that every physical inequality of real concrete is satisfied, nor
-as evidence that unconstrained models could not be patched with soft penalties of
-their own.
+Unconstrained multilayer-perceptron ensembles report thermodynamic-violation
+rate $100\%$ on the held-out teacher modes and substantially worse RMSE/$R^2$
+(compression RMSE~$7.685$\,MPa, $R^2=0.567$; tension RMSE~$0.357$\,MPa,
+$R^2=0.112$), whereas the constrained stack reports $0.00\%$ by construction
+(Table~\ref{tab:ablationB}). The guardrail is therefore effective as an
+architectural filter on this teacher distribution; it is not empirical proof that
+every inequality of real concrete is satisfied.
 
-\subsection{Ablation C --- sample efficiency is not monotonic}
+\subsection{Sample-efficiency sweep}
 \input{tables/table_c}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig3_sample_efficiency_ablation/fig3_sample_efficiency_ablation.png}
-\caption{Sample-efficiency sweep (mean$\pm$std over 4 draws) and physics-constraint
-ablation.}
+\caption{Few-shot sample-efficiency sweep on Vu $40\times 80$\,mm compression.
+(a)~Machine-coupled and material-only RMSE versus calibration count $K$.
+(b)~Uncertainty coverage versus $K$.
+Markers show mean$\pm$standard deviation over four draws
+(seed~$100+17K+\mathrm{draw}$).}
 \label{fig:fig3}
 \end{figure}
 
-Table~\ref{tab:ablationC} uses only four random $K$-shot draws per $K$.
-Machine-coupled RMSE is $9.513\pm1.031$\,MPa at $K=3$ but rises to
-$10.574\pm2.295$\,MPa at $K=20$; material-only RMSE likewise worsens from
-$17.371$\,MPa ($K=10$) to $18.925$\,MPa ($K=20$). Intermediate $K$ values do not
-fill a monotone staircase either: machine RMSE at $K=5$ and $K=10$
-($9.714$ and $9.947$\,MPa) already sits above the $K=3$ mean. UQ coverage for
-machine coupling stays near $90\%$ across $K\ge3$ but with large draw-to-draw
-standard deviations at $K=1$ ($60.08\pm24.47\%$). Fig.~\ref{fig:fig3} makes the
-same pattern visible graphically. With four draws, non-monotonicities are
-statistically soft and should not be read as a proven optimum at small $K$;
-they do warn against claiming monotone few-shot gains or against treating
-$K=20$ as automatically safer than $K=3$ under the present coordinate-descent
-adapter.
+Under four draws (Table~\ref{tab:ablationC}), machine-coupled RMSE is
+$9.513\pm 1.031$\,MPa at $K=3$ and $10.574\pm 2.295$\,MPa at $K=20$; material-only
+RMSE likewise rises from $17.371$\,MPa ($K=10$) to $18.925$\,MPa ($K=20$).
+Intermediate $K$ values do not form a monotone staircase (Fig.~\ref{fig:fig3}).
+With only four draws, that non-monotonicity is a descriptive observation rather
+than a demonstrated optimum at small $K$.
 
 \subsection{Applicability domain and parametric sweeps}
 \input{tables/table_d1}
@@ -643,54 +495,27 @@ adapter.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{fig4_parametric_sweep/fig4_parametric_sweep.png}
-\caption{Parametric sweeps on the frozen $H^1$ Meso-PINN ($56/56$ architectural
-thermo OK).}
+\caption{Parametric sweeps on the frozen $H^1$ surrogate ($56/56$ architectural
+thermodynamic checks passed).
+(a)~Meso-structure grid $(\varphi_{\mathrm{agg}},\alpha_{\mathrm{ITZ}})$.
+(b)~Platen friction $\mu$.
+(c)~Size trend for compression and tension.
+(d)~Apparent LVDT peak-strain shift versus $\Km$, including $\Km=\infty$.
+Fixed inputs follow the sweep scripts; peaks in MPa.}
 \label{fig:fig4}
 \end{figure*}
 
 Table~\ref{tab:applicability} demarcates in-domain plain concrete under
-quasi-static uniaxial loading and lists explicit exclusions (SHPB, active
-confinement, creep, fire, SFRC plateaus). Strength anchors cited there follow
-the frozen package: Vu cylinder peaks $28.8$--$71.3$\,MPa and Xiong plain
-tension peaks $2.39$--$3.56$\,MPa. Table~\ref{tab:parametric} and
-Fig.~\ref{fig:fig4} lock quantitative sweep behaviour. Panel~(a) varies
-$(\varphi_{\mathrm{agg}},\alpha_{\mathrm{ITZ}})$ on a $6\times6$ grid with peaks
-in $[36.30,47.27]$\,MPa and zero thermo violations. Panel~(b) shows friction
-confinement raising peaks by
-$+0\%/+8.5\%/+16.4\%/+24.3\%/+30.1\%$ as
-$\mu$ runs through $\{0.02,0.10,0.20,0.35,0.50\}$. Panel~(c) exposes the weak
-compression size trend: peaks normalized to $L=150$\,mm span only
-$0.956$--$1.000$, while tension spans $0.957$--$1.168$. We cite Ba{\v{z}}ant
-Type-2 scaling as qualitative context~\cite{BazantSizeEffect}, not as a fitted
-validation of the weak compression trend. Panel~(d) is the machine-coupling
-smoking gun on synthetic gauges: apparent LVDT peak strain shifts by
-$+700\%/+269\%/+117\%/+69\%/+0\%$ as $K_m$ runs through
-$\{50,150,500,2000,\infty\}$\,kN/mm on a Vu-like $40\times80$ geometry. All
-$56/56$ sweep evaluations report architectural thermo violation $0.00\%$.
+quasi-static uniaxial loading and lists exclusions. Strength anchors follow the
+released data: Vu cylinder peaks $28.8$--$71.3$\,MPa and Xiong plain-tension peaks
+$2.39$--$3.56$\,MPa. Table~\ref{tab:parametric} and Fig.~\ref{fig:fig4} record
+the sweep numbers. Panel~(d) shows apparent LVDT peak-strain shifts of
+$+700\%/+269\%/+117\%/+69\%/+0\%$ as $\Km$ runs through
+$\{50,150,500,2000,\infty\}$\,kN/mm on a Vu-like $40\times 80$ geometry, in line
+with the kinematic identity of Section~\ref{sec:coupling}.
 
 \subsection{Snap-back consistency against reduced Meso-GT}
 \label{sec:snapback}
-Specimen--frame series coupling~\cite{BazantCedolin1991,Rokugo1986} yields
-\begin{equation}
-\delta_{\mathrm{tot}}=L\varepsilon_s+\frac{A\sigma(\varepsilon_s)}{1000\,K_m},
-\qquad
-K_{m,\mathrm{crit}}=\max_{\varepsilon_s>\varepsilon_{\mathrm{peak}}}
-\left|\frac{A}{L}\frac{1}{1000}\frac{\mathrm{d}\sigma}{\mathrm{d}\varepsilon_s}\right|.
-\end{equation}
-Snap-back occurs when $K_m<K_{m,\mathrm{crit}}$. Discrete stencil identity yields
-\textbf{0} algebraic/geometric mismatches on the $46\times50=2300$-point phase
-map.
-
-\textbf{Ground-truth definition.} ``Independent Meso-GT'' means a fresh run of
-the reduced lattice/fiber-bundle solver of Sec.~\ref{sec:meso}, not 3D meso-FEM
-and not a laboratory $K_m$ measurement. Vu et~al.\ (2020) do not publish machine
-stiffness, so Table~\ref{tab:E3} (post-peak consistency on Vu cylinders) is
-\textbf{consistency-only} and must not be read as experimental snap-back
-validation. The primary numerical case is a GB/T $150$\,mm cube
-\cite{GBT50081} ($A=22500$\,mm$^2$, $L=150$\,mm); Vu $40\times80$\,mm cylinders
-and that cube case are \textbf{not} experimentally cross-validated against each
-other.
-
 \input{tables/table_e0}
 \input{tables/table_e1}
 \input{tables/table_e2}
@@ -699,236 +524,165 @@ other.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{fig5_snapback_verification/fig5_snapback_verification.png}
-\caption{Snap-back phase diagram, parity vs independent reduced Meso-GT, and
-boundary-straddling curves (not laboratory $K_m$ ground truth).}
+\caption{Snap-back consistency against reduced Meso-GT (not laboratory $\Km$).
+(a)~Phase map of algebraic snap-back on the $\fc$--$\Km$ plane.
+(b)~Parity of $\Kmcrit$ for the surrogate versus Meso-GT.
+(c)~Boundary-straddling stress--strain cases.
+Primary geometry: GB/T $150$\,mm cube; stencil as in
+Eq.~\eqref{eq:stencil}.}
 \label{fig:fig5}
 \end{figure*}
 
-Table~\ref{tab:E0} isolates the methodological point of $H^1$ training: $C^0$
-stress MSE alone yields $K_{m,\mathrm{crit}}$ MAPE $309.1\%$ and negative $R^2$
-($-156.82$), while $H^1$ recovers MAPE $7.89\%$ and $R^2=0.909$ against Meso-GT,
-with only a mild Phase-2 compression RMSE trade ($1.073\rightarrow1.129$\,MPa).
-MAE falls from $3480.2$ to $63.6$\,kN/mm. Residual low-$f_c$ overestimation of
-order $1.1$--$1.3\times$ remains visible in Table~\ref{tab:E1} (e.g.\ ratio
-$1.28$ at $25$\,MPa, $1.00$ near $50$--$55$\,MPa). The mean PINN boundary
-classifier reaches accuracy $0.95$ with false-safe rate $0.00$
-(Table~\ref{tab:E2})---a sharp operating point assembled from twenty straddling
-cases ($5$ grades $\times$ $\{0.75,0.90,1.10,1.35\}\times K_{\mathrm{crit}}$).
-By contrast, the $95\%$ UQ classifier accuracy is only $0.45$ with the same
-false-safe rate $0.00$: eleven false positives and zero true negatives show that
-the band almost always predicts Snap-Back. $100\%$ conservative coverage is
-therefore achieved partly because the band is \textbf{wide}. Table~\ref{tab:E1}
-makes the width concrete: at $f_c=50$\,MPa the mean
-$\bar{K}_{m,\mathrm{crit}}=1254.5$\,kN/mm while the $95\%$ upper bound is
-$3818.8$\,kN/mm. We therefore recommend the $95\%$ envelope as a conservative
-screen and the mean boundary for sharper discrimination, with the width
-disclosed. Fig.~\ref{fig:fig5} visualises the phase map, parity cloud, and
-straddling trajectories under that definition of truth.
+$C^0$ stress matching alone yields $\Kmcrit$ MAPE~$309.1\%$ and negative $R^2$
+($-156.82$) against Meso-GT, whereas $H^1$ training recovers MAPE~$7.89\%$ and
+$R^2=0.909$ with only a mild held-out compression RMSE trade
+($1.073\to 1.129$\,MPa; Table~\ref{tab:E0}). MAE falls from $3480.2$ to
+$63.6$\,kN/mm. Table~\ref{tab:E1} is not peak-matched: Meso-GT peaks lie below
+the nominal target (for example target~$25$\,MPa gives Meso-GT peak~$\approx 23.43$\,MPa;
+$50\to\approx 46.17$; $65\to\approx 62.21$), while surrogate peaks match the
+target. Part of the critical-stiffness difference may therefore come from that
+peak mismatch. ``Independent'' here means a fresh teacher run only.
 
-Table~\ref{tab:E3} compares Vu empirical steepest post-peak tangents to PINN
-$\bar{K}_{m,\mathrm{crit}}$ under an assumed $K_m^{\mathrm{eff}}=600$\,kN/mm.
-On $40\times80$\,mm specimens every record is fully softening, with mean
-observed post-peak tangent $45.8$\,kN/mm well below the PINN critical mean
-$151.4$\,kN/mm, which is consistent with snap-back-prone short gauges but is
-still not a measured machine stiffness. Larger Vu sizes show zero fully softening
-records in the curated subset and much larger observed tangents; those rows are
-reported for completeness and must inherit the same consistency-only caveat.
+The mean boundary classifier reaches accuracy~$0.95$ with false-safe rate~$0.00$
+(Table~\ref{tab:E2}). The $95\%$ one-sided screen has classifier accuracy only
+$0.45$ with the same false-safe rate~$0.00$: the band almost always predicts
+snap-back because it is wide. At $\fc=50$\,MPa the mean is $1254.5$\,kN/mm while
+the $95\%$ upper value is $3818.8$\,kN/mm, and the two-sided lower bound would be
+negative. We therefore recommend the mean boundary for sharper discrimination and
+the $+1.96s$ value only as a conservative screen (Fig.~\ref{fig:fig5}).
 
-Phase-map wall-clock is $\approx0.52$\,s for the $2300$-point PINN map; an
-independent Meso-GT evaluation at $\approx18$\,ms/run implies a serial
-equivalent about $\sim79\times$ slower than that PINN phase map (not a claim
-about ABAQUS).
+Table~\ref{tab:E3} compares Vu empirical steepest post-peak tangents with
+surrogate $\overline{\Kmcrit}$. The reference effective stiffness
+$\Km^{\mathrm{eff}}=600$\,kN/mm is an illustrative comparison scale, not a
+measured press stiffness. On $40\times 80$\,mm specimens every curated record is
+fully softening. Larger Vu sizes truncate near mid-peak, so observed tangents are
+lower bounds and those rows cannot confirm the surrogate critical values. Cube
+cases remain solver-based; they are not experimentally cross-validated against
+Vu cylinders.
 
-\subsection{Few-shot Virtual Monte Carlo $f_{ck}$ augmentation}
+Phase-map wall-clock is about $0.52$\,s for the $2300$-point surrogate map; an
+independent Meso-GT evaluation at about $18$\,ms/run implies a serial equivalent
+roughly $79\times$ slower than that map (not an ABAQUS claim).
+
+\subsection{Few-shot Virtual Monte Carlo characteristic strength}
 \label{sec:fck}
-Vu~$40\times80$\,mm B1 batches~\cite{Vu2020DIB} (mixes C/F/M, $N=44/46/44$) have
-empirical full-batch $f_{ck,\mathrm{true}}$ (5th percentile of all $N$ peaks)
-$33.26/42.95/41.39$\,MPa. For $K\in\{3,5\}$, $30$ blind draws, and $1000$ Virtual
-UTM trajectories per draw, we compare Gaussian $1.645s$, EN\,1990 $k_n$
-\cite{EN1990,ISO12491}, and Virtual 5th-percentile peaks (architectural thermo
-violation $0.00\%$ on all MC trajectories). Virtual sampling perturbs meso
-parameters $(\varphi_{\mathrm{agg}},\alpha_{\mathrm{ITZ}},\mu,f_{cu})$ around the
-few-shot calibrated adapter and adds calibrated residual noise. Each of the
-$1000$ trajectories therefore combines (i)~the frozen $H^1$ constitutive map,
-(ii)~the machine-coupled LVDT transform identified from the same $K$ curves only,
-and (iii)~meso/residual stochasticity that peak-only Gaussian formulas do not
-attempt to represent. Empirically, that extra structure is enough to compete on
-pooled MAE at $K=3$, but not enough to dominate Gaussian MAE at $K=5$ or to
-match EN\,1990 coverage; the envelope coverage numbers show that the residual
-model remains under-dispersed or mis-centred on parts of the strain axis.
-
 \input{tables/table_e4}
 \input{tables/table_e5}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{fig6_virtual_augmentation_fck/fig6_virtual_augmentation_fck.png}
-\caption{Virtual Monte Carlo augmentation for characteristic strength on Vu
-(2020) batches: full-curve envelopes, estimator stability, and peak histograms.}
+\caption{Virtual Monte Carlo augmentation of characteristic strength on Vu
+(2020) $40\times 80$\,mm B1 batches.
+(a)~Full-curve 5--95\% Virtual envelope with calibration and held-out traces
+(mix~F, $K=5$, draw~0).
+(b)~Estimator stability over thirty draws $\times$ three mixes
+(Table~\ref{tab:E4}).
+(c)~Peak histogram for the same Virtual population.
+Ground truth: empirical fifth-percentile peak of the full batch.}
 \label{fig:fig6}
 \end{figure*}
 
-Table~\ref{tab:E4} must be read without cherry-picking. At $K=3$, Virtual pooled
-MAE $4.39$\,MPa edges Gaussian $4.68$\,MPa and beats EN\,1990 MAE $11.54$\,MPa,
-but Virtual conservative coverage $0.611$ trails EN\,1990 $0.856$. At $K=5$,
-Gaussian wins MAE ($4.22$ vs Virtual $4.76$) while EN\,1990 again leads coverage
-($0.811$ vs Virtual $0.633$). Per mix, Virtual wins MAE only on mix~F at $K=3$
-and mix~M at $K=5$; Gaussian wins the other four mix$\times K$ cells. The
-distinct Virtual deliverable is a \textbf{full stress--strain 5--95\% envelope}
-(Fig.~\ref{fig:fig6}); pointwise held-out coverage is only $0.510\pm0.139$
-($K=3$) and $0.613\pm0.124$ ($K=5$)---well below a nominal $90\%$ band---and
-must be reported as such. Pinball losses at $q_{05}/q_{50}/q_{95}$ remain on the
-order of several MPa, confirming that envelope calibration is unfinished
-business.
+At $K=3$, Virtual pooled MAE~$4.39$\,MPa sits near Gaussian~$4.68$\,MPa and below
+EN\,1990 MAE~$11.54$\,MPa, but Virtual conservative coverage~$0.611$ trails
+EN\,1990~$0.856$ (Table~\ref{tab:E4}). The paired mean absolute-error difference
+(Virtual minus Gaussian) is $-0.292$\,MPa with standard error~$0.367$\,MPa;
+Virtual is lower in 50 of 90 draws. That $K=3$ edge is therefore within noise and
+is not presented as a demonstrated advantage. At $K=5$, Gaussian wins MAE
+($4.22$ versus Virtual~$4.76$) while EN\,1990 again leads coverage.
 
-Fig.~\ref{fig:fig6} panels should be read with the same honesty. The full-curve
-envelope can look visually plausible around calibration traces while still
-under-covering held-out points at the rates above; estimator-stability panels
-show draw-to-draw scatter comparable to Gaussian methods; peak histograms
-illustrate that Virtual tails are not automatically better calibrated than
-$1.645s$. MC wall-clock for $1000$ Virtual UTM runs is $0.46\pm0.05$\,s.
-Contrasts to $\sim3$\,h/run and $\approx3000$\,h for $1000$ 3D meso-FEM
-(ABAQUS) runs are \textbf{literature-typical workstation estimates}, not
-stopwatch measurements from this study (Table~\ref{tab:E5}).
+The Virtual deliverable beyond peak formulas is a full stress--strain 5--95\%
+envelope (Fig.~\ref{fig:fig6}). Pointwise held-out coverage is only
+$0.510\pm 0.139$ ($K=3$) and $0.613\pm 0.124$ ($K=5$), well below a nominal
+$90\%$ band. Monte Carlo wall-clock for $1000$ Virtual UTM runs is
+$0.46\pm 0.05$\,s. Contrasts to hour-scale three-dimensional meso-FEM runs are
+literature-typical workstation estimates, not stopwatch measurements from this
+study (Table~\ref{tab:E5}).
 
 %% ============================================================
 \section{Discussion}
+\label{sec:discussion}
 %% ============================================================
-Three themes organise the evidence.
+Machine coupling is necessary for joint peak-stress and peak-strain agreement on
+short Vu gauges, yet in-size $R^2=0.398$ shows that residual mix variability,
+localisation, and sensor noise remain first-order. Cross-size transfer being
+stronger than in-size absolute fit suggests that the adapter captures geometric
+compliance trends better than every local curve wiggle. The four-draw
+sample-efficiency sweep further warns against claiming monotone few-shot gains
+under the present optimiser.
 
-\paragraph{Machine coupling is necessary but not sufficient.}
-Without $K_m$ and bedding, few-shot adapters cannot jointly explain peak stress
-and peak strain on short Vu gauges. With coupling, in-size LVDT RMSE improves
-yet $R^2=0.398$ shows that the residual process---mix variability, damage
-localisation, sensor noise---still dominates. Cross-size transfer being stronger
-than in-size absolute fit suggests that the adapter captures geometric
-compliance trends better than it reconstructs every local curve wiggle.
-Ablation~C's non-monotonicity further implies that simply adding calibration
-curves is not a monotone remedy under the present optimiser and four-draw
-protocol. Practically, this argues for reporting machine-coupled metrics always
-alongside material-only baselines, so that reviewers can see which errors are
-constitutive and which are kinematic.
+Derivative-aware training is the methodological hinge for snap-back indices:
+$C^0$ matching is compatible with catastrophic $\Kmcrit$ error, whereas Sobolev
+penalties recover usable slope statistics against Meso-GT with only a small
+held-out RMSE trade. Conservative coverage of the wide $95\%$ screen is bought
+partly by vagueness; engineering use should pair the sharp mean boundary with an
+explicitly wide screen and remember that both are referenced to the reduced
+teacher. Closing the experimental gap requires campaigns that publish $\Km$ (or
+controlled series springs) alongside post-peak curves; Vu~(2020) does not
+contain such measurements.
 
-\paragraph{$H^1$ matters for derivative-sensitive safety indices.}
-Table~\ref{tab:E0} is the cleanest methodological result: matching $\sigma$ in
-$C^0$ is compatible with catastrophic $K_{m,\mathrm{crit}}$ error, whereas
-Sobolev penalties recover usable slope statistics against Meso-GT. The
-accompanying Phase-2 RMSE trade is small, which matters for adoption: one need
-not sacrifice ordinary curve fidelity to repair slopes. The wide $95\%$ UQ band
-then illustrates a second lesson---conservative coverage can be bought by
-vagueness. At $f_c=50$\,MPa the $95\%$ bound is roughly three times the mean
-estimate; a designer who treats that bound as a sharp operating stiffness would
-grossly over-conservatise the machine requirement. Engineering use should
-therefore pair the sharp mean boundary (Acc.\ $0.95$, FSR $0.00$) with an
-explicitly wide screen, and should remember that both are referenced to the
-reduced teacher, not to a controlled-stiffness laboratory campaign. Closing that
-gap requires experiments that publish $K_m$ (or controlled series springs)
-alongside post-peak curves---data Vu~(2020) does not contain.
+Virtual $\fck$ estimation is a complement to code formulas: it can emit
+full-curve envelopes that peak-only estimators cannot, but it does not dominate
+Gaussian MAE at $K=5$, does not match EN\,1990 conservative coverage, and does
+not achieve nominal $90\%$ envelope coverage. In reliability workflows the
+Virtual envelope is best viewed as a diagnostic prior to be recalibrated.
 
-\paragraph{Virtual $f_{ck}$ is a complement, not a replacement, for code formulas.}
-Virtual MC can beat EN\,1990 on MAE at $K=3$ and can emit full-curve envelopes
-that peak-only formulas cannot. It does not dominate Gaussian MAE at $K=5$, does
-not match EN\,1990 conservative coverage, and does not achieve nominal $90\%$
-envelope coverage. Per-mix heterogeneity (Virtual wins only two of six MAE cells)
-further warns against pooling-only headlines. The honest product claim is
-therefore narrow: a fast, thermodynamically constrained sampler that returns
-peaks \emph{and} curves, with calibrated limitations disclosed beside every
-headline MAE. In reliability workflows the Virtual envelope is best viewed as a
-diagnostic prior to be recalibrated, not as a drop-in replacement for Annex~D.
-
-\paragraph{Positioning against 3D meso-FEM.}
-Table~\ref{tab:E5} summarises qualitative contrasts. The Virtual stack wins on
-explicit machine coupling, architectural thermo constraints, and measured
-sub-second Monte Carlo wall-clock. It does not win on spatial resolution of
-cracking, and it must not advertise ABAQUS hour-scale contrasts as if they were
-benchmarked here. The reduced Meso-GT teacher is the correct yardstick for the
-snap-back numbers in this paper; a future study that re-runs the same protocol
-against a geometry-resolved lattice or continuum meso-FEM would be a genuine
-extension, not a reinterpretation of the present tables.
-
-\paragraph{Threats to validity.}
-Internal validity threats include the four-draw Ablation~C protocol, the
-entanglement of smoother and Sobolev losses, and the architectural nature of the
-thermo metric. External validity threats include restriction to plain
-quasi-static uniaxial regimes, the absence of published Vu $K_m$, and the use of
-a reduced rather than geometry-resolved teacher. Construct validity threats
-include treating LVDT-axis RMSE as constitutive error when part of the residual
-is still kinematic, and treating envelope coverage as a calibrated $90\%$
-credible band when empirical coverage is $0.51$--$0.61$. The manuscript attempts
-to keep each threat visible beside the corresponding claim rather than relegating
-all caveats to a single final paragraph.
+Threats to validity include the four-draw Ablation~C protocol, entanglement of
+the inference smoother with Sobolev losses, the architectural nature of the
+thermodynamic metric, restriction to plain quasi-static uniaxial regimes, absence
+of published Vu $\Km$, and the reduced rather than geometry-resolved teacher.
 
 %% ============================================================
 \section{Limitations}
+\label{sec:limitations}
 %% ============================================================
 \begin{itemize}
-\item Snap-back ``ground truth'' is the reduced Meso-GT solver; Vu~(2020) $K_m$
-  is unpublished, so Table~\ref{tab:E3} is consistency-only. A laboratory
-  campaign with instrumented series springs or manufacturer $K_m$ would be
-  required to convert Tables~\ref{tab:E0}--\ref{tab:E2} into experimental
-  validation.
-\item ABAQUS hour-scale contrasts are literature estimates, not measured here;
-  no identical mesh family was timed on the same workstation.
+\item Snap-back reference is the reduced Meso-GT solver; Vu~(2020) $\Km$ is
+  unpublished, so Table~\ref{tab:E3} is consistency-only.
+\item Three-dimensional meso-FEM hour-scale contrasts are literature estimates,
+  not measured here.
 \item In-size Vu machine-coupled $R^2=0.398$ is not highly accurate; peak error
-  can worsen relative to material-only. Richer adapters or mix-conditional
-  latent variables may be needed.
-\item Ablation~C uses four draws and is non-monotonic in $K$; nested
-  cross-validation with more draws is future work.
-\item Virtual $f_{ck}$ coverage and full-curve envelope coverage trail
-  code-formula conservatism / nominal $90\%$ bands; residual-noise calibration
-  and conformal envelope methods are open.
-\item Architectural thermo $0.00\%$ is not independent physics validation;
-  tension remains $C^0$; inference uses a fixed 2-pass smoother without a
-  released no-smoother ablation for $K_{m,\mathrm{crit}}$.
+  can worsen relative to material-only.
+\item Ablation~C uses four draws; non-monotonicity in $K$ is descriptive.
+\item Virtual $\fck$ coverage and full-curve envelope coverage trail
+  code-formula conservatism and nominal $90\%$ bands.
+\item Architectural thermodynamic-violation rate $0.00\%$ is not independent
+  physics validation; tension remains $C^0$; no released no-smoother ablation for
+  $\Kmcrit$ is available.
 \item Compression size-effect in sweeps is weak ($0.956$--$1.000$); Vu cylinders
-  vs $150$\,mm cube snap-back cases are not experimentally cross-validated.
-\item Excluded physics: SHPB dynamics, active confinement, creep, fire; SFRC
-  fibre plateaus remain OOD~\cite{MarcosMeson2021}.
+  versus $150$\,mm cube snap-back cases are not experimentally cross-validated.
+\item Excluded physics: split-Hopkinson-pressure-bar dynamics, active
+  confinement, creep, fire; steel-fibre residual plateaus remain
+  out-of-distribution~\cite{MarcosMeson2021}.
 \end{itemize}
 
 %% ============================================================
-\section{Conclusions}
+\section{Concluding remarks}
+\label{sec:conclusions}
 %% ============================================================
-A single frozen $H^1$ Meso-PINN plus machine-coupled Virtual UTM provides
-(i)~thermodynamically constrained (architecturally) constitutive surrogates with
-strong Phase-2 agreement to its reduced meso teacher,
-(ii)~snap-back safety indices that match that teacher at MAPE $7.89\%$ and mean
-straddling accuracy $0.95$ (false-safe $0.00$), with a deliberately wide $95\%$
-UQ envelope (classifier accuracy $0.45$), and
-(iii)~millisecond-scale Virtual Monte Carlo $f_{ck}$ augmentation that can beat
-EN\,1990 on MAE at $K=3$ yet loses to Gaussian at $K=5$, trails EN\,1990 on
-conservative coverage, and offers full-curve envelopes whose empirical coverage
-($0.510$/$0.613$) must be stated honestly rather than assumed nominal.
-Machine coupling is indispensable for LVDT-axis comparison, yet in-size Vu
-$R^2=0.398$ shows that the residual Sim-to-Real gap remains first-order.
-All reported table numbers reproduce from the accompanying open package; claims
-beyond those numbers---experimental snap-back validation, measured ABAQUS
-speed-ups, or monotone few-shot gains---are not supported by the present
-evidence. The accompanying repository is intended as the archival unit of
-reproducibility: frozen weights, scripts, datasets, figures, and this manuscript
-travel together.
+The physical picture that emerges is a series specimen--machine system whose
+apparent LVDT axis and post-peak controllability are governed by the relative
+stiffness of frame and softening specimen. A constrained meso surrogate with
+derivative-aware training can carry that stiffness information from a reduced
+teacher onto snap-back screens, while an identified machine adapter places the
+same constitutive map on laboratory strain axes for few-shot characteristic-strength
+sampling. The evidence supports consistency with the teacher and partial
+Sim-to-Real transfer; it does not support experimental snap-back validation,
+measured three-dimensional meso-FEM speed-ups, or a demonstrated Virtual advantage
+over Gaussian $\fck$ formulas at small $K$. Those gaps define the next
+experiments: controlled machine stiffness, geometry-resolved teachers, and
+envelope recalibration.
 
-\section*{Reproducibility}
-Frozen weights MD5 \texttt{0170b8c0510199986d791d80a17f209c}; evaluation seed~$42$;
-\texttt{npm test} $35/35$; architectural thermodynamic violation $0.00\%$ on
-held-out, $56/56$ sweeps, $2300$ phase-map points, and Virtual MC trajectories.
-Primary scripts:
-\texttt{research/meso\_db/generate\_database.py},
-\texttt{research/surrogate/train\_surrogate.py},
-\texttt{research/phase4/run\_ablations.py},
-\texttt{run\_parametric\_sweeps.py},
-\texttt{run\_snapback\_verification.py},
-\texttt{run\_virtual\_augmentation\_fck.py}.
-Loss weights and split IDs are archived in
-\texttt{research/surrogate/h1\_metrics.json} and \texttt{train\_meta.json}.
-Machine-coupled adapter equations match
-\texttt{research/phase4/machine\_coupled.py}. Dataset provenance and licenses
-are listed in \texttt{datasets/DATA\_MANIFEST.md}. See
-\texttt{FINAL\_FREEZE\_MANIFEST.md}, \texttt{virtual\_utm/README.md}, and
-\texttt{tex/REVISION\_LOG.md} for the freeze checklist and the honesty revision
-map. A reader who installs the Node and Python dependencies declared in the
-repository can regenerate every numeric table from those entry points without
-editing weights by hand.
+\section*{Data availability}
+Frozen weights (MD5 \texttt{0170b8c0510199986d791d80a17f209c}), scripts, datasets,
+figures, and this manuscript are released with the accompanying open repository
+(\url{https://github.com/Cosmoto-jian/virtual-concrete-utm}). Primary entry
+points are archived under \texttt{virtual\_utm/research/} (meso database,
+surrogate training, ablations, parametric sweeps, snap-back verification, and
+Virtual Monte Carlo). Unit tests under \texttt{src/physics} and \texttt{src/sim}
+lock series-spring identities and surrogate forward parity. Dataset provenance
+and licences are listed in \texttt{datasets/DATA\_MANIFEST.md}. No Zenodo DOI is
+registered for this revision.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

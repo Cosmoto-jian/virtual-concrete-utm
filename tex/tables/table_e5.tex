@@ -8,15 +8,15 @@ estimates, not measured in this work).}
 \label{tab:E5}
 \begin{tabular}{p{3.0cm}p{3.6cm}p{3.6cm}p{3.6cm}}
 \toprule
-Axis & ABAQUS 3D meso-FEM & Pure data-driven NCM & \textbf{Virtual UTM (ours)} \\
+Axis & ABAQUS 3D meso-FEM & Pure data-driven NCM & Virtual UTM (this work) \\
 \midrule
 Machine-frame coupling
   ($K_m$, $\varepsilon_{\mathrm{bedding}}$)
 & Possible but rarely identified jointly with material law; each $K_m$ case
   is a new nonlinear solve.
 & Typically absent (lab strain treated as constitutive strain).
-& \textbf{Explicit} series-spring $K_m$ + bedding in the machine-coupled
-  adapter (Phase~4 Ablation~A); identified from few-shot LVDT curves. \\
+& Explicit series-spring $K_m$ + bedding in the machine-coupled
+  adapter (Ablation~A); identified from few-shot LVDT curves. \\
 \midrule
 Post-peak snap-back
 & Pathological for load control; arc-length / dissipation control required;
@@ -24,37 +24,37 @@ Post-peak snap-back
 & No thermodynamic / $C^1$ guarantee; sawtooth derivatives common.
 & Algebraic + geometric snap-back criterion with identical stencil;
   $H^1$ Sobolev training $\Rightarrow K_{m,\mathrm{crit}}$ MAPE $7.89\%$
-  vs independent Meso-GT (Table~E0/E1). \\
+  vs independent Meso-GT (Tables~\ref{tab:E0}--\ref{tab:E1}). \\
 \midrule
 Single-curve runtime
 & Minutes--hours per 3D meso mesh (workstation).
 & Milliseconds (once trained).
-& \textbf{$\sim0.3$--$1$\,ms}/ensemble forward (Phase~2 benchmark). \\
+& $\sim0.3$--$1$\,ms/ensemble forward (held-out teacher benchmark). \\
 \midrule
 $1000$-run Monte Carlo
 & $\sim3$\,h/run $\times1000\approx3000$\,h (estimate).
 & Fast, but no physics / machine coupling.
-& \textbf{$0.46$\,s} wall-clock for $1000$ Virtual UTM trajectories
-  (Table~E4; thermo violation $0.00\%$). \\
+& $0.46$\,s wall-clock for $1000$ Virtual UTM trajectories
+  (Table~\ref{tab:E4}; thermo violation $0.00\%$). \\
 \midrule
 Thermodynamic consistency
 & Depends on constitutive integration; not free.
 & Often violated unless hard constraints are baked in.
-& \textbf{Architectural} $\sigma(0)=0$ + monotone damage;
+& Architectural $\sigma(0)=0$ + monotone damage;
   $0.00\%$ violation on held-out, 56 sweeps, and all MC draws. \\
 \midrule
 Derivative $C^1/H^1$ stability
 & Mesh / viscosity dependent.
-& $C^0$ MSE alone $\Rightarrow$ MAPE $309\%$ on $K_{m,\mathrm{crit}}$ (Table~E0).
-& \textbf{$H^1$ Sobolev + Laplacian + $K_s$ match} $\Rightarrow$ MAPE $7.89\%$,
-  $R^2=0.909$ (Table~E0). \\
+& $C^0$ MSE alone $\Rightarrow$ MAPE $309\%$ on $K_{m,\mathrm{crit}}$ (Table~\ref{tab:E0}).
+& $H^1$ Sobolev + Laplacian + $K_s$ match $\Rightarrow$ MAPE $7.89\%$,
+  $R^2=0.909$ (Table~\ref{tab:E0}). \\
 \midrule
 Few-shot real-data calibration + UQ
 & Manual parameter fitting; expensive re-meshing.
 & Possible, but brittle OOD without physics.
 & Machine-coupled residual adapter on $K=3$--$5$ curves;
   Virtual MC yields $f_{ck}$ + full-curve 5--95\% envelope with UQ
-  (Table~E4, Fig.~6). \\
+  (Table~\ref{tab:E4}, Fig.~6). \\
 \bottomrule
 \end{tabular}
 \end{table}

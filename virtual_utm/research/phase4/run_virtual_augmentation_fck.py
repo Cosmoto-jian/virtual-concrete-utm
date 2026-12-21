@@ -643,7 +643,7 @@ def make_fig6(batch_results: list[dict], path_stem: Path):
         ax.spines[spine].set_visible(False)
 
     fig.suptitle(
-        "Fig. 6  Virtual Monte Carlo augmentation for characteristic strength (Vu 2020)",
+        "Virtual Monte Carlo augmentation for characteristic strength (Vu 2020)",
         fontsize=11,
         y=1.02,
     )

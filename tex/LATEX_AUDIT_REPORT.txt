@@ -1,10 +1,20 @@
-LaTeX structural audit — PASS
-pdflatex/latexmk: not available on this host (no TeX Live packages).
-main-text word count (excl. abstract/tables/refs): 5982
-lines: 937
-includegraphics: 8 (all resolve)
-input tables: 12
-cite keys used: 22; bib keys: 22; missing: none
-Fig.0a/0b precede Fig.1 in Methodology
-Honesty tokens retained; table numeric cells unchanged
-Revision map: tex/REVISION_LOG.md
+Structural LaTeX audit (no TeX engine available in this environment)
+
+abstract_words≈232 (target 150-250)
+keywords=6 (target ≤6)
+labels=39 refs=29 missing_refs=[]
+cite_keys_used=21 missing_bib=[]
+includegraphics=
+  fig0_utm_overview/fig0_utm_overview.png
+  fig1_synthetic_benchmark/fig1_synthetic_benchmark.png
+  fig2_sim2real_curves/fig2_sim2real_curves.png
+  fig3_sample_efficiency_ablation/fig3_sample_efficiency_ablation.png
+  fig4_parametric_sweep/fig4_parametric_sweep.png
+  fig5_snapback_verification/fig5_snapback_verification.png
+  fig6_virtual_augmentation_fck/fig6_virtual_augmentation_fck.png
+missing_graphics=[]
+hardcoded Fig./Table/Section numbers in prose: none found (uses \ref)
+PDF compile: BLOCKED (texlive packages not available via apt on this VM)
+Theory closure: tex/THEORY_CLOSURE.md written before manuscript rewrite
+Writing-guide audit: tex/WRITING_GUIDE_AUDIT.md
+Review map: tex/REVIEW_ROUND3.md

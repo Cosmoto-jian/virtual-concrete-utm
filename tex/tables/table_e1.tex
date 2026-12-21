@@ -1,10 +1,13 @@
 \begin{table}[t]
 \centering
 \caption{Critical frame stiffness parity on GB/T $150$\,mm cubes
-($H^1$ Sobolev Meso-PINN).
-Meso-PINN $\bar{K}_{m,\mathrm{crit}}$ vs independent Phase-2 \emph{reduced}
-Meso-GT solver (peak-matched $f_c$; identical forward stencil; seed 42;
-not experimental $K_m$).}
+($H^1$ constrained meso surrogate).
+Surrogate $\bar{K}_{m,\mathrm{crit}}$ versus independent reduced Meso-GT
+(fresh teacher run; identical forward stencil; seed~42; not experimental $K_m$).
+Meso-GT peaks lie below the nominal target grade; surrogate peaks match the
+target. The $95\%$ column is the one-sided screen
+$\bar{K}_{m,\mathrm{crit}}+1.96\,s$ (population std over five members); the
+two-sided interval is not physically bounded below when $s$ exceeds the mean.}
 \label{tab:E1}
 \begin{tabular}{rrrrrr}
 \toprule
@@ -21,7 +24,7 @@ $f_c$ [MPa] & $\bar{K}_{m,\mathrm{crit}}^{\mathrm{PINN}}$ & $K_{m,\mathrm{crit}}
 65 & 1632.8 & 4809.7 & 1606.9 & 25.9 & 1.02 \\
 \midrule
 \multicolumn{6}{l}{MAE $=63.6$\,kN/mm;\quad MAPE $=7.89\%$;\quad $R^2=0.909$;} \\
-\multicolumn{6}{l}{$95\%$ UQ brackets GT: $100\%$;\quad GT $\le K^{95\%}$ (conservative coverage): $100\%$.} \\
+\multicolumn{6}{l}{GT $\le K^{95\%}$ (one-sided conservative coverage): $100\%$.} \\
 \bottomrule
 \end{tabular}
 \end{table}
