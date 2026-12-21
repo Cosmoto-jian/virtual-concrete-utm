@@ -52,15 +52,18 @@ identified frame stiffness and bedding. On held-out teacher trajectories the
 surrogate attains compression root-mean-square error (RMSE)~$1.129$\,MPa
 ($R^2=0.987$). Machine-coupled few-shot adaptation on Vu et~al.\ (2020)
 cylinders reduces in-size blind RMSE from $24.114$\,MPa to $10.789$\,MPa,
-improving peak location while retaining a residual post-peak plateau. Against
-fresh teacher runs, $H^1$ training lowers the mean absolute percentage error
-(MAPE) of critical frame stiffness from $309.1\%$ ($C^0$) to $7.89\%$. Few-shot
-Virtual Monte Carlo estimates batch characteristic strength with pooled mean
-absolute error (MAE)~$4.39$\,MPa at calibration count $K=3$, within noise of a
-Gaussian formula. The physical content is a series specimen--machine system
-organised by the stiffness ratio $\Pi=K_m/K_{m,\mathrm{crit}}$; the present
-evidence supports teacher consistency and partial Sim-to-Real transfer, not a
-controlled laboratory machine-stiffness campaign.
+improving peak location while retaining a residual post-peak plateau. Against fresh teacher runs, the released evaluation path
+($H^1$ ensemble with the fixed two-pass three-point inference smoother, then
+consecutive finite-difference $\Kmcrit$) reports mean absolute percentage error
+(MAPE)~$7.89\%$ versus $309.1\%$ for the $C^0$ baseline under the same path.
+Without that smoother, consecutive finite-difference MAPE on the $H^1$ raw curve
+is $249\%$. Few-shot Virtual Monte Carlo estimates batch characteristic strength
+with pooled mean absolute error (MAE)~$4.39$\,MPa at calibration count $K=3$,
+within noise of a Gaussian formula. The physical content is a series
+specimen--machine system organised by the stiffness ratio
+$\Pi=K_m/K_{m,\mathrm{crit}}$; the present evidence supports teacher consistency
+and partial Sim-to-Real transfer, not a controlled laboratory machine-stiffness
+campaign.
 \end{abstract}
 
 \begin{keyword}
@@ -767,11 +770,18 @@ three-dimensional meso-FEM or ABAQUS speed-ups.
 \input{tables/table_n5}
 Consecutive finite differences on the raw ensemble mean give MAPE~$249\%$
 (Table~\ref{tab:N5}). A pre-specified isotonic projection fails (MAPE~$147\%$).
-A pre-specified ordinary-least-squares five-point post-peak slope on the
-\emph{raw} curve recovers MAPE~$6.06\%$ and $R^2=0.940$ without the released
-smoother. The released Table~\ref{tab:E1} path still uses the two-pass
-three-point smoother under consecutive finite-difference evaluation, so the
-$7.89\%$ figure is not established by $H^1$ training alone.
+Table~E1 Meso-GT trajectories are not archived as $\varepsilon$--$\sigma$ files
+(only scalar $\Kmcrit$ in \texttt{parity\_Km\_crit.csv}). Regenerating those
+curves under the frozen parity protocol ($f_{cu}$ and seed from the CSV)
+reproduces the archived finite-difference $\Kmcrit$ exactly. Applying the same
+pre-specified five-point OLS slope estimator to both the raw surrogate mean and
+the regenerated Meso-GT curves yields a stencil-matched MAPE~$5.78\%$
+(MAE~$62.4$\,kN/mm, $R^2=0.945$). Cross-stencil comparison of surrogate OLS to
+the frozen finite-difference Meso-GT column remains MAPE~$6.06\%$
+(MAE~$65.9$\,kN/mm), beside the released smoother path MAPE~$7.89\%$
+(MAE~$63.6$\,kN/mm). The OLS check is therefore an additional estimator study,
+not a drop-in replacement claim for Table~\ref{tab:E1}, and Problem~1 is not
+treated as closed.
 
 Forcing bedding to zero in computational $\Km$ recovery improves MAPE at true
 $\Km=150$\,kN/mm from $70.8\%$ to $9.20\%$, but overall MAPE rises from $35.7\%$
@@ -812,12 +822,12 @@ errors can be separated.
 
 Derivative-aware training is the methodological hinge for snap-back indices.
 Matching $\sigma$ in $C^0$ is compatible with catastrophic $\Kmcrit$ error under
-consecutive finite differences. Usable critical stiffness against Meso-GT in the
-released Table~\ref{tab:E1} path is attributable to the \emph{combination} of
-$H^1$ (Sobolev) training and the inference smoother: without the smoother, raw
-finite-difference MAPE is $249\%$ (Table~\ref{tab:N5}). A separate
-pre-specified windowed-slope estimator on raw curves can also be usable, but
-that is not the released evaluation path. Organising the same evidence by
+consecutive finite differences. The released Table~\ref{tab:E1} MAPE~$7.89\%$ is
+a property of the released evaluation path ($H^1$ training plus the inference
+smoother, then finite differences): without the smoother, raw finite-difference
+MAPE is $249\%$ (Table~\ref{tab:N5}). A stencil-matched OLS window estimator is
+an additional check, not a substitute for that path, and does not close the
+smoother-dependence issue. Organising the same evidence by
 $\PiSB=\Km/\Kmcrit$ shows why the mean boundary ($\PiSB=1$) is sharp while the
 wide $95\%$ screen is not: conservative coverage is bought partly by vagueness.
 At $\fc=50$\,MPa the $95\%$ bound is roughly three times the mean estimate; a
@@ -877,15 +887,16 @@ below nominal even after a calibration-only widen
   still leaves held-out coverage at $0.894$.
 \item Architectural thermodynamic-violation rate $0.00\%$ is not independent
   physics validation; tension remains $C^0$. Under consecutive finite
-  differences, usable released $\Kmcrit$ includes the inference smoother
-  (Table~\ref{tab:N5}); $H^1$ training alone does not establish the $7.89\%$
-  MAPE. A pre-specified OLS window slope on raw curves is an alternative usable
-  estimator, not a substitute claim for the released path.
-\item Identified $\Km$ remains an effective fitting parameter after bedding-zero
-  and early-compliance recovery checks; it is not a measured press stiffness.
+  differences, the released $\Kmcrit$ MAPE~$7.89\%$ includes the inference
+  smoother (Table~\ref{tab:N5}); $H^1$ training alone does not establish that
+  figure. A stencil-matched OLS $W=5$ comparison on regenerated Meso-GT curves
+  is an additional estimator study and does not close Problem~1.
+\item Identified $\Km$ remains an effective fitting parameter; no further
+  identifiers are pursued. It is not a measured press stiffness.
 \item Held-out paired late-tail ratios do not show predictions sitting above
-  laboratory late tails on average; Fig.~\ref{fig:fig2}(a) remains a separate
-  illustrated case. In-size $R^2=0.398$ is unresolved.
+  laboratory late tails on average, but mean post-peak RMSE~$20.83$\,MPa and
+  frozen in-size $R^2=0.398$ show that post-peak shape accuracy remains open.
+  Fig.~\ref{fig:fig2}(a) remains a separate illustrated case.
 \item Five ensemble members are too few for a stable percentile interval on
   $\Kmcrit$; non-negative alternatives (member min--max; one-sided $+1.96s$) are
   reported with their coverage and width.

@@ -1,24 +1,25 @@
 \begin{table}[t]
 \centering
-\caption{Critical-stiffness estimators against the frozen Table~\ref{tab:E1}
-Meso-GT reference.
-Raw consecutive finite differences fail.
-The isotonic projection (running minimum after the peak) was pre-specified and
-fails.
-A pre-specified ordinary-least-squares slope over a five-point post-peak window
-on the \emph{raw} ensemble mean recovers usable errors without the released
-two-pass three-point smoother on $\sigma$.
-The released $7.89\%$ MAPE still uses that smoother under consecutive
-finite-difference evaluation.}
+\caption{Critical-stiffness estimators against Meso-GT.
+Archived Table~\ref{tab:E1} stores scalar $\Kmcrit$ only; Meso-GT trajectories
+were regenerated under the frozen parity protocol and match the archived
+finite-difference (FD) column exactly.
+``OLS $W=5$'' is the pre-specified five-point post-peak ordinary-least-squares
+slope (no $W$ tuning).
+Cross-stencil rows compare dissimilar derivative estimators;
+the stencil-matched row applies OLS to both surrogate and Meso-GT.
+The released $7.89\%$ path uses the two-pass three-point smoother then FD.
+Problem~1 is not closed.}
 \label{tab:N5}
 \begin{tabular}{lrrr}
 \toprule
-Estimator & MAE [kN/mm] & MAPE [\%] & $R^2$ \\
+Comparison & MAE [kN/mm] & MAPE [\%] & $R^2$ \\
 \midrule
-Raw consecutive FD & 2685 & 249 & $-85.8$ \\
-Isotonic post-peak (pre-specified) & 1609 & 147 & $-31.3$ \\
-OLS window $W=5$ on raw (pre-specified) & 65.9 & 6.06 & 0.940 \\
-Two-pass three-point + FD (released) & 63.6 & 7.89 & 0.909 \\
+Raw FD surrogate vs FD Meso-GT (archived) & 2685 & 249 & $-85.8$ \\
+Isotonic post-peak vs FD Meso-GT & 1609 & 147 & $-31.3$ \\
+OLS $W=5$ surrogate vs FD Meso-GT (cross-stencil) & 65.9 & 6.06 & 0.940 \\
+OLS $W=5$ surrogate vs OLS $W=5$ Meso-GT (matched) & 62.4 & 5.78 & 0.945 \\
+Smoother+FD surrogate vs FD Meso-GT (released) & 63.6 & 7.89 & 0.909 \\
 \bottomrule
 \end{tabular}
 \end{table}

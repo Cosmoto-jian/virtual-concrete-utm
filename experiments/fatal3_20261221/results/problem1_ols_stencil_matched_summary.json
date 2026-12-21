@@ -1,0 +1,30 @@
+{
+  "meso_gt_trajectory_files_archived": false,
+  "archive_contents": "parity_Km_crit.csv stores scalar Km_crit only; no eps/sigma arrays",
+  "regeneration_protocol": "meso_gt_curve(f_cu_MesoGT from CSV, seed=42+int(f_c))",
+  "max_abs_err_FD_recompute_vs_archived_Km": 0.0,
+  "regeneration_matches_archived_FD": true,
+  "surr_OLS_vs_MesoGT_OLS_W5": {
+    "MAE": 62.354458985926925,
+    "MAPE": 5.781114431070211,
+    "R2": 0.9451006460899525
+  },
+  "surr_OLS_vs_MesoGT_FD_archived": {
+    "MAE": 65.92928171676263,
+    "MAPE": 6.059737266273597,
+    "R2": 0.939900194327342
+  },
+  "surr_smooth_FD_vs_MesoGT_FD_archived": {
+    "MAE": 63.563363859132764,
+    "MAPE": 7.888505049261623,
+    "R2": 0.9093860377947546
+  },
+  "surr_raw_FD_vs_MesoGT_FD_archived": {
+    "MAE": 2685.19649697269,
+    "MAPE": 249.19476747649247,
+    "R2": -85.82465390322623
+  },
+  "pre_specified_W": 5,
+  "sensitivity_note": "No other W tuned; W=5 only as pre-specified",
+  "problem1_status": "not closed: 6.06% was cross-stencil (OLS surrogate vs FD Meso-GT). Like-for-like is surr_OLS vs MesoGT_OLS on regenerated curves."
+}
