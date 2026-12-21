@@ -634,16 +634,18 @@ Eqs.~\eqref{eq:stencil}--\eqref{eq:stencil-alg}.}
 \end{figure*}
 
 Organising the results by $\PiSB$ makes the methodological point of $H^1$
-training precise. $C^0$ stress matching alone yields $\Kmcrit$ MAPE~$309.1\%$ and
-negative $R^2$ ($-156.82$) against Meso-GT, whereas $H^1$ training recovers
-MAPE~$7.89\%$ and $R^2=0.909$ with only a mild held-out compression RMSE trade
-($1.073\to 1.129$\,MPa; Table~\ref{tab:E0}). MAE falls from $3480.2$ to
-$63.6$\,kN/mm. Table~\ref{tab:E1} is not peak-matched: Meso-GT peaks lie below
-the nominal target (for example target~$25$\,MPa gives Meso-GT
-peak~$\approx 23.43$\,MPa; $50\to\approx 46.17$; $65\to\approx 62.21$), while
-surrogate peaks match the target. Part of the critical-stiffness difference may
-therefore come from that peak mismatch. ``Independent'' here means a fresh
-teacher run only.
+training precise under the released evaluation path. $C^0$ stress matching with
+the same inference smoother and consecutive finite differences yields $\Kmcrit$
+MAPE~$309.1\%$ and negative $R^2$ ($-156.82$) against Meso-GT, whereas the
+$H^1$ released path recovers MAPE~$7.89\%$ and $R^2=0.909$ with only a mild
+held-out compression RMSE trade ($1.073\to 1.129$\,MPa; Table~\ref{tab:E0}). MAE
+falls from $3480.2$ to $63.6$\,kN/mm. Without the smoother, raw $H^1$
+finite-difference MAPE is $249\%$ (Table~\ref{tab:N5}). Table~\ref{tab:E1} is
+not peak-matched: Meso-GT peaks lie below the nominal target (for example
+target~$25$\,MPa gives Meso-GT peak~$\approx 23.43$\,MPa;
+$50\to\approx 46.17$; $65\to\approx 62.21$), while surrogate peaks match the
+target. Part of the critical-stiffness difference may therefore come from that
+peak mismatch. ``Independent'' here means a fresh teacher run only.
 
 The phase map colours snap-back wherever $\PiSB<1$ on the released
 $(\fc,\Km)$ grid (Fig.~\ref{fig:fig5}a). The mean boundary classifier, which
