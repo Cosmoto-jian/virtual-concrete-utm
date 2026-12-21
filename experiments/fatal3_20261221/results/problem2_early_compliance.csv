@@ -1,0 +1,26 @@
+true_Km,identified_Km,abs_err,rel_err_pct,trial,protocol,label
+150.0,106.1523170684391,43.8476829315609,29.2317886210406,0,early_compliance_bedding0,computational identification only
+150.0,105.18850987884312,44.81149012115688,29.87432674743792,1,early_compliance_bedding0,computational identification only
+150.0,105.99330327783854,44.006696722161465,29.33779781477431,2,early_compliance_bedding0,computational identification only
+150.0,101.83705298778943,48.162947012210566,32.10863134147371,3,early_compliance_bedding0,computational identification only
+150.0,104.49524460311565,45.50475539688435,30.3365035979229,4,early_compliance_bedding0,computational identification only
+300.0,146.48094037929621,153.51905962070379,51.173019873567924,0,early_compliance_bedding0,computational identification only
+300.0,163.81066958714223,136.18933041285777,45.39644347095259,1,early_compliance_bedding0,computational identification only
+300.0,167.749234113203,132.250765886797,44.08358862893233,2,early_compliance_bedding0,computational identification only
+300.0,154.70930745610139,145.29069254389861,48.43023084796621,3,early_compliance_bedding0,computational identification only
+300.0,132.5930328180022,167.4069671819978,55.80232239399927,4,early_compliance_bedding0,computational identification only
+600.0,224.57793933293198,375.422060667068,62.57034344451134,0,early_compliance_bedding0,computational identification only
+600.0,202.6646311391794,397.3353688608206,66.22256147680343,1,early_compliance_bedding0,computational identification only
+600.0,193.77165555417636,406.2283444458236,67.70472407430394,2,early_compliance_bedding0,computational identification only
+600.0,220.31636600655463,379.68363399344537,63.28060566557423,3,early_compliance_bedding0,computational identification only
+600.0,222.05476932897946,377.94523067102057,62.99087177850343,4,early_compliance_bedding0,computational identification only
+1200.0,245.34559949181568,954.6544005081844,79.55453337568204,0,early_compliance_bedding0,computational identification only
+1200.0,228.65875289525576,971.3412471047443,80.94510392539536,1,early_compliance_bedding0,computational identification only
+1200.0,269.4359039114383,930.5640960885617,77.54700800738014,2,early_compliance_bedding0,computational identification only
+1200.0,272.89508273077064,927.1049172692294,77.25874310576913,3,early_compliance_bedding0,computational identification only
+1200.0,197.10522182665824,1002.8947781733418,83.57456484777849,4,early_compliance_bedding0,computational identification only
+2500.0,294.089147990349,2205.910852009651,88.23643408038603,0,early_compliance_bedding0,computational identification only
+2500.0,301.7346483769996,2198.2653516230002,87.93061406492001,1,early_compliance_bedding0,computational identification only
+2500.0,265.32344397267235,2234.6765560273275,89.38706224109309,2,early_compliance_bedding0,computational identification only
+2500.0,276.85068000770326,2223.1493199922966,88.92597279969186,3,early_compliance_bedding0,computational identification only
+2500.0,257.5812230895648,2242.418776910435,89.6967510764174,4,early_compliance_bedding0,computational identification only

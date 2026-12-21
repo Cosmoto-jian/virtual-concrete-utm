@@ -1,2 +1,3 @@
 Compiled with TeX Live 2023 (pdflatex + bibtex + pdflatex x2) on 2026-12-21.
-Output: tex/main.pdf (32 pages). Frozen weights untouched.
+Output: tex/main.pdf (33 pages). No undefined-reference errors in the final log.
+Frozen weights MD5 0170b8c0510199986d791d80a17f209c unchanged.

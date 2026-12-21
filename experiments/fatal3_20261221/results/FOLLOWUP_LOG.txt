@@ -1,0 +1,80 @@
+=== P3 correction: paired plateau and truncation ===
+P3 paired: {
+  "n_held": 13,
+  "mean_lab_plateau_ratio": 0.72146208518752,
+  "mean_pred_plateau_ratio": 0.34353367013608455,
+  "mean_delta_plateau_pred_minus_lab": -0.3779284150514352,
+  "n_pred_plateau_gt_lab": 1,
+  "n_lab_plateau_in_0p68_0p85": 12,
+  "n_lab_near_zero_tail": 1,
+  "n_lab_truncated_before_near_zero": 0,
+  "mean_rmse_postpeak": 20.831247617113586,
+  "gate_mean_delta_positive": false,
+  "model_change_triggered": false,
+  "note": "Mean delta_plateau is negative: prediction late-tail ratio is below the laboratory ratio on most held-out curves. Absolute pred>0.25 is not evidence of a prediction plateau above the laboratory curve. Fig 2(a) remains a separate illustrated case.",
+  "alpha1_path_difference": {
+    "reproduces_released_inference": false,
+    "reasons": [
+      "eval_alpha applies apply_adapter then material_then_machine (which applies the adapter again)",
+      "gamma_f is retuned on calibration post-peak RMSE, not the released adapter objective",
+      "specimen curve is rebuilt as (1-D)E\u03b5 + \u03b1*residual rather than the released pinn_curve path"
+    ],
+    "frozen_insize_peak_err_pct": 3.79,
+    "alpha1_held_peak_err_pct": 33.4,
+    "alpha0_held_peak_err_pct": 5.14,
+    "do_not_compare_alpha0_to_alpha1_as_published_improvement": true
+  }
+}
+=== P1 follow-up: OLS W=5 slope on raw curves ===
+P1 ls: {
+  "raw_fd": {
+    "MAE": 2685.19649697269,
+    "MAPE": 249.19476747649247,
+    "R2": -85.82465390322623
+  },
+  "smooth_2pass3": {
+    "MAE": 63.563363859132764,
+    "MAPE": 7.888505049261623,
+    "R2": 0.9093860377947546
+  },
+  "ls_slope_W5_raw": {
+    "MAE": 65.92928171676263,
+    "MAPE": 6.059737266273597,
+    "R2": 0.939900194327342
+  },
+  "protocol": "OLS window W=5 on raw ensemble-mean; no released smoother; no E1 tuning"
+}
+=== P2 follow-up: early-loading compliance separator ===
+P2 early: {
+  "overall_MAE": 751.5434128870071,
+  "overall_MAPE": 62.46402189209111,
+  "by_true_Km": {
+    "150.0": {
+      "mean_identified": 104.73328556320516,
+      "MAE": 45.26671443679483,
+      "MAPE": 30.177809624529893
+    },
+    "300.0": {
+      "mean_identified": 153.068636870749,
+      "MAE": 146.931363129251,
+      "MAPE": 48.97712104308367
+    },
+    "600.0": {
+      "mean_identified": 212.67707227236437,
+      "MAE": 387.3229277276356,
+      "MAPE": 64.55382128793927
+    },
+    "1200.0": {
+      "mean_identified": 242.6881121711877,
+      "MAE": 957.3118878288121,
+      "MAPE": 79.77599065240102
+    },
+    "2500.0": {
+      "mean_identified": 279.1158286874578,
+      "MAE": 2220.884171312542,
+      "MAPE": 88.83536685250168
+    }
+  },
+  "baseline_overall_MAPE_archived": 35.748666794703915,
+  "protocol": "early window [0.05,0.25]*peak; C_mach=C_tot-C_spec; bedding=0"
+}

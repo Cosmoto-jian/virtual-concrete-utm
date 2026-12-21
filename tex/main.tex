@@ -765,25 +765,35 @@ $0.297\pm 0.044$\,ms; ratio $\approx 56$. These timings are not converted into
 three-dimensional meso-FEM or ABAQUS speed-ups.
 
 \input{tables/table_n5}
-A pre-specified isotonic post-peak projection (running minimum after the peak;
-surrogate output only; not tuned on Table~\ref{tab:E1}) yields MAPE~$147\%$ and
-$R^2=-31.3$ (Table~\ref{tab:N5}). Together with the raw MAPE~$249\%$, this shows
-that usable $\Kmcrit$ in the released stack includes the two-pass three-point
-inference smoother. $H^1$ training alone does not establish the $7.89\%$ figure.
+Consecutive finite differences on the raw ensemble mean give MAPE~$249\%$
+(Table~\ref{tab:N5}). A pre-specified isotonic projection fails (MAPE~$147\%$).
+A pre-specified ordinary-least-squares five-point post-peak slope on the
+\emph{raw} curve recovers MAPE~$6.06\%$ and $R^2=0.940$ without the released
+smoother. The released Table~\ref{tab:E1} path still uses the two-pass
+three-point smoother under consecutive finite-difference evaluation, so the
+$7.89\%$ figure is not established by $H^1$ training alone.
 
 Forcing bedding to zero in computational $\Km$ recovery improves MAPE at true
 $\Km=150$\,kN/mm from $70.8\%$ to $9.20\%$, but overall MAPE rises from $35.7\%$
 to $42.1\%$ and the high-$\Km$ underestimate worsens (MAPE~$74.9\%$ at $2500$).
-The bias pattern is not removed; identified $\Km$ remains an effective fitting
-parameter.
+An early-loading compliance separator (specimen compliance subtracted from
+apparent compliance on $[0.05,0.25]\sigma_{\mathrm{peak}}$; bedding set to zero)
+yields overall MAPE~$62.5\%$. The bias pattern is not removed; identified $\Km$
+remains an effective fitting parameter.
 
-On Vu $40\times 80$\,mm in-size curves (seed~16, $K=5$ calibration), a residual
-scale $\alpha\in\{0,0.25,0.5,1\}$ was chosen by calibration post-peak RMSE only.
-The selected $\alpha=0$ slightly lowers held-out post-peak RMSE ($20.83$ versus
-$21.79$\,MPa at $\alpha=1$) and peak error ($5.14\%$ versus $33.4\%$), yet
-$92\%$ of held-out coupled predictions still show a late-tail plateau ratio
-above $0.25$. The laboratory post-peak shape gap remains an unresolved model
-limitation.
+On the seed~16, $K=5$ held-out set, the mean laboratory late-tail ratio
+(last~$15\%$ mean stress / peak) is $0.721$, versus $0.344$ for the residual-scaled
+predictions, so the mean paired difference (prediction minus laboratory) is
+$-0.378$; the prediction late-tail ratio exceeds the laboratory ratio on only
+one of thirteen curves. Twelve of thirteen laboratory records reach near-zero
+final stress. Absolute prediction late-tail ratios above $0.25$ are therefore
+not evidence of a prediction plateau above the laboratory curve. Separately,
+Fig.~\ref{fig:fig2}(a) illustrates one in-size record that falls toward zero
+while the coupled prediction remains near a residual plateau; that single
+display is kept distinct from the held-out paired means. An internal
+$\alpha$-ablation path that double-applies the material adapter and retunes
+$\gamma_f$ is not the released inference path and must not be compared with the
+frozen in-size peak error of $3.79\%$.
 
 %% ============================================================
 \section{Discussion}
@@ -801,9 +811,13 @@ be reported alongside material-only baselines so that kinematic and constitutive
 errors can be separated.
 
 Derivative-aware training is the methodological hinge for snap-back indices.
-Matching $\sigma$ in $C^0$ is compatible with catastrophic $\Kmcrit$ error,
-whereas Sobolev penalties recover usable slope statistics against Meso-GT with
-only a small held-out RMSE trade. Organising the same evidence by
+Matching $\sigma$ in $C^0$ is compatible with catastrophic $\Kmcrit$ error under
+consecutive finite differences. Usable critical stiffness against Meso-GT in the
+released Table~\ref{tab:E1} path is attributable to the \emph{combination} of
+$H^1$ (Sobolev) training and the inference smoother: without the smoother, raw
+finite-difference MAPE is $249\%$ (Table~\ref{tab:N5}). A separate
+pre-specified windowed-slope estimator on raw curves can also be usable, but
+that is not the released evaluation path. Organising the same evidence by
 $\PiSB=\Km/\Kmcrit$ shows why the mean boundary ($\PiSB=1$) is sharp while the
 wide $95\%$ screen is not: conservative coverage is bought partly by vagueness.
 At $\fc=50$\,MPa the $95\%$ bound is roughly three times the mean estimate; a
@@ -862,14 +876,16 @@ below nominal even after a calibration-only widen
   code-formula conservatism and nominal $90\%$ bands; a calibration-only widen
   still leaves held-out coverage at $0.894$.
 \item Architectural thermodynamic-violation rate $0.00\%$ is not independent
-  physics validation; tension remains $C^0$. Usable $\Kmcrit$ includes the
-  inference smoother (Table~\ref{tab:N5}): a pre-specified isotonic alternative
-  fails (MAPE~$147\%$), so $H^1$ training alone does not establish the released
-  $7.89\%$ MAPE.
-\item Identified $\Km$ remains an effective fitting parameter after a
-  bedding-zero recovery check; it is not a measured press stiffness.
-\item Zeroing the surrogate residual term on calibration does not remove the
-  held-out post-peak plateau; laboratory post-peak shape remains unresolved.
+  physics validation; tension remains $C^0$. Under consecutive finite
+  differences, usable released $\Kmcrit$ includes the inference smoother
+  (Table~\ref{tab:N5}); $H^1$ training alone does not establish the $7.89\%$
+  MAPE. A pre-specified OLS window slope on raw curves is an alternative usable
+  estimator, not a substitute claim for the released path.
+\item Identified $\Km$ remains an effective fitting parameter after bedding-zero
+  and early-compliance recovery checks; it is not a measured press stiffness.
+\item Held-out paired late-tail ratios do not show predictions sitting above
+  laboratory late tails on average; Fig.~\ref{fig:fig2}(a) remains a separate
+  illustrated case. In-size $R^2=0.398$ is unresolved.
 \item Five ensemble members are too few for a stable percentile interval on
   $\Kmcrit$; non-negative alternatives (member min--max; one-sided $+1.96s$) are
   reported with their coverage and width.

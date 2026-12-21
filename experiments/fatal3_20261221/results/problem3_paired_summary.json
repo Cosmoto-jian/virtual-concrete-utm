@@ -1,0 +1,29 @@
+{
+  "n_held": 13,
+  "mean_lab_plateau_ratio": 0.72146208518752,
+  "mean_pred_plateau_ratio": 0.34353367013608455,
+  "mean_delta_plateau_pred_minus_lab": -0.3779284150514352,
+  "n_pred_plateau_gt_lab": 1,
+  "n_lab_plateau_in_0p68_0p85": 12,
+  "n_lab_near_zero_tail": 1,
+  "n_lab_truncated_before_near_zero": 0,
+  "mean_rmse_postpeak": 20.831247617113586,
+  "gate_mean_delta_positive": false,
+  "model_change_triggered": false,
+  "note": "Mean delta_plateau is negative: prediction late-tail ratio is below the laboratory ratio on most held-out curves. Absolute pred>0.25 is not evidence of a prediction plateau above the laboratory curve. Fig 2(a) remains a separate illustrated case.",
+  "alpha1_path_difference": {
+    "reproduces_released_inference": false,
+    "reasons": [
+      "eval_alpha applies apply_adapter then material_then_machine (which applies the adapter again)",
+      "gamma_f is retuned on calibration post-peak RMSE, not the released adapter objective",
+      "specimen curve is rebuilt as (1-D)E\u03b5 + \u03b1*residual rather than the released pinn_curve path"
+    ],
+    "frozen_insize_peak_err_pct": 3.79,
+    "alpha1_held_peak_err_pct": 33.4,
+    "alpha0_held_peak_err_pct": 5.14,
+    "do_not_compare_alpha0_to_alpha1_as_published_improvement": true
+  },
+  "n_lab_final_near_zero": 12,
+  "n_lab_late_window_high_with_near_zero_final": 11,
+  "truncation_note": "12/13 held-out curves reach near-zero final stress (final/peak<0.05). The last-15% mean ratio remains high (0.68-0.85 on 12/13) because softening is back-loaded; this is not mid-record truncation before any drop. Only F4-B1-7 has both low final and low late-window ratio."
+}

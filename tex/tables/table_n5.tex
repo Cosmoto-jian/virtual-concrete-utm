@@ -1,20 +1,24 @@
 \begin{table}[t]
 \centering
-\caption{Critical-stiffness post-processing variants against the frozen
-Table~\ref{tab:E1} Meso-GT reference.
-The isotonic post-peak rule (running minimum after the peak) was pre-specified
-and uses only the surrogate output.
-Raw and isotonic errors show that the released $7.89\%$ MAPE includes the
-two-pass three-point inference smoother; $H^1$ training alone does not establish
-that figure.}
+\caption{Critical-stiffness estimators against the frozen Table~\ref{tab:E1}
+Meso-GT reference.
+Raw consecutive finite differences fail.
+The isotonic projection (running minimum after the peak) was pre-specified and
+fails.
+A pre-specified ordinary-least-squares slope over a five-point post-peak window
+on the \emph{raw} ensemble mean recovers usable errors without the released
+two-pass three-point smoother on $\sigma$.
+The released $7.89\%$ MAPE still uses that smoother under consecutive
+finite-difference evaluation.}
 \label{tab:N5}
 \begin{tabular}{lrrr}
 \toprule
-Post-processing & MAE [kN/mm] & MAPE [\%] & $R^2$ \\
+Estimator & MAE [kN/mm] & MAPE [\%] & $R^2$ \\
 \midrule
-None (raw) & 2685 & 249 & $-85.8$ \\
+Raw consecutive FD & 2685 & 249 & $-85.8$ \\
 Isotonic post-peak (pre-specified) & 1609 & 147 & $-31.3$ \\
-Two-pass three-point (released) & 63.6 & 7.89 & 0.909 \\
+OLS window $W=5$ on raw (pre-specified) & 65.9 & 6.06 & 0.940 \\
+Two-pass three-point + FD (released) & 63.6 & 7.89 & 0.909 \\
 \bottomrule
 \end{tabular}
 \end{table}
