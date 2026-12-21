@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{No-smoother ablation for critical stiffness against the frozen
+Table~\ref{tab:E1} Meso-GT reference (same $\Km^{\mathrm{Meso\text{-}GT}}$
+column; frozen weights unchanged).
+``Smooth'' applies the fixed two-pass three-point post-peak filter;
+``raw'' disables it.
+The $H^1$ advantage over the $C^0$ baseline survives without the smoother
+(lower MAE and MAPE), but absolute raw errors are large: the smoother is
+necessary for usable $\Kmcrit$ numbers.}
+\label{tab:N1}
+\begin{tabular}{lrrr}
+\toprule
+Model / filter & MAE [kN/mm] & MAPE [\%] & $R^2$ \\
+\midrule
+$H^1$ smooth (frozen Table~\ref{tab:E1}) & 63.6 & 7.89 & 0.909 \\
+$H^1$ raw (no smoother) & 2685 & 249 & $-85.8$ \\
+$C^0$ smooth & 892 & 86.4 & $-8.20$ \\
+$C^0$ raw (no smoother) & 3537 & 314 & $-162$ \\
+\bottomrule
+\end{tabular}
+\end{table}

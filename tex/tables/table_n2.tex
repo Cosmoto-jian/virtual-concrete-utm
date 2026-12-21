@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Peak-aligned comparison complementary to frozen Table~\ref{tab:E1}.
+Alignment definition: Meso-GT $f_{cu}$ is binary-searched with the
+\emph{same} seed as the final trajectory ($\mathrm{seed}=42+\lfloor f_c\rfloor$)
+so that the achieved Meso-GT peak matches the surrogate ensemble-mean peak.
+Frozen Table~\ref{tab:E1} is unchanged; its invert searches at seed~42 and
+evaluates at $42+\lfloor f_c\rfloor$, leaving a residual peak mismatch
+(mean peak ratio surrogate/GT $=1.053$).
+New computational result only.}
+\label{tab:N2}
+\begin{tabular}{lrrrr}
+\toprule
+Reference & MAE [kN/mm] & MAPE [\%] & $R^2$ & Mean peak ratio \\
+\midrule
+Frozen Table~\ref{tab:E1} Meso-GT & 63.6 & 7.89 & 0.909 & 1.053 \\
+Seed-consistent peak-aligned Meso-GT & 68.6 & 7.07 & 0.932 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

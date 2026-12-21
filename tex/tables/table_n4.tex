@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Computational machine-stiffness recovery.
+Known $\Km$ values are imposed on surrogate specimen curves through the series
+map; the existing machine-coupled adapter identifies $\hat K_m$.
+This is an identification check on synthetic series-coupled curves, not a
+measured press stiffness and not a laboratory snap-back validation.
+Overall MAE~$342$\,kN/mm; overall MAPE~$35.7\%$ ($n=5$ trials per $\Km$).}
+\label{tab:N4}
+\begin{tabular}{rrrr}
+\toprule
+True $\Km$ [kN/mm] & Mean $\hat K_m$ & MAE & MAPE [\%] \\
+\midrule
+150 & 256 & 106 & 70.8 \\
+300 & 396 & 96.2 & 32.1 \\
+600 & 550 & 50.0 & 8.33 \\
+1200 & 986 & 214 & 17.8 \\
+2500 & 1257 & 1243 & 49.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

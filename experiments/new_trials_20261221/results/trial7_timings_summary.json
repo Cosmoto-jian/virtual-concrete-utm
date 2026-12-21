@@ -1,0 +1,17 @@
+{
+  "n_rep": 30,
+  "meso_solver_s": {
+    "mean": 0.0166741930332743,
+    "std": 0.00015504807996966484,
+    "min": 0.016433421002147952,
+    "max": 0.017188302001159173
+  },
+  "surrogate_ensemble_forward_s": {
+    "mean": 0.00029678309995991486,
+    "std": 4.4135177985319574e-05,
+    "min": 0.00027495699760038406,
+    "max": 0.0004975659976480529
+  },
+  "ratio_meso_over_surrogate": 56.183094777048986,
+  "scope": "reduced meso solver vs frozen surrogate on this machine only; not ABAQUS/3D meso-FEM"
+}

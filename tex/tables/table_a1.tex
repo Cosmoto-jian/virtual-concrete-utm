@@ -1,15 +1,21 @@
 \begin{table}[t]
 \centering
-\caption{Ablation A --- Vu et al.\ (2020) $40\times80$\,mm in-size blind test (physical LVDT strain axis).}
+\caption{In-size blind transfer on Vu et~al.\ (2020) $40\times80$\,mm cylinders
+evaluated on the laboratory linear variable differential transformer (LVDT)
+strain axis ($K=5$ calibration curves; seed~16 hold-out).
+Root-mean-square error (RMSE), coefficient of determination $R^2$, peak and
+peak-strain errors, uncertainty coverage, and architectural thermodynamic-violation
+rate. Analytical baseline: GB\,50010-style compression envelope stored with the
+teacher database.}
 \label{tab:ablationA_insize}
 \begin{tabular}{lrrrrrr}
 \toprule
 Model & RMSE (MPa) & $R^2$ & Peak err (\%) & Peak-strain err (\%) & UQ cov.\ (\%) & Thermo (\%) \\
 \midrule
-Analytical (GB/Hognestad) & 12.055 & 0.237 & 0.00 & 113.81 & --- & 0.00 \\
-Zero-Shot Meso-PINN & 24.114 & $-1.700$ & 25.69 & 55.81 & 5.50 & 0.00 \\
-Few-Shot Material-Only & 18.107 & $-0.486$ & 3.05 & 65.30 & 63.05 & 0.00 \\
-Few-Shot Machine-Coupled & \textbf{10.789} & \textbf{0.398} & 3.79 & \textbf{31.81} & \textbf{89.63} & \textbf{0.00} \\
+Analytical (GB/Hordijk) & 12.055 & 0.237 & 0.00 & 113.81 & --- & 0.00 \\
+Zero-shot constrained surrogate & 24.114 & $-1.700$ & 25.69 & 55.81 & 5.50 & 0.00 \\
+Few-shot material-only & 18.107 & $-0.486$ & 3.05 & 65.30 & 63.05 & 0.00 \\
+Few-shot machine-coupled & 10.789 & 0.398 & 3.79 & 31.81 & 89.63 & 0.00 \\
 \bottomrule
 \end{tabular}
 \end{table}

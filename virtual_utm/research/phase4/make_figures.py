@@ -118,12 +118,12 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         ax = ax_row[0]
         ax.fill_between(eps, pred["sigma_low"], pred["sigma_high"], color=C["band"], alpha=0.35, label="95% UQ", linewidth=0)
         ax.plot(eps, gt, color=C["gt"], lw=1.8, label="Meso-GT (reduced solver)")
-        ax.plot(eps, pred["sigma"], color=C["pinn"], lw=1.6, label="Meso-PINN 5×")
+        ax.plot(eps, pred["sigma"], color=C["pinn"], lw=1.6, label="Constrained surrogate (5×)")
         # analytical from raw if present
         if "analytical_sigma" in raw_t:
             ea = np.asarray(raw_t["eps"], dtype=float)
             aa = np.asarray(raw_t["analytical_sigma"], dtype=float)
-            ax.plot(ea * 1e6, aa, color=C["anal"], lw=1.2, ls="--", label="Analytical")
+            ax.plot(ea * 1e6, aa, color=C["anal"], lw=1.2, ls="--", label="Analytical baseline (GB/Hordijk)")
         ax.set_xlabel("Strain (με)")
         ax.set_ylabel("Stress (MPa)")
         ax.set_title(f"{tags[0]} {title} curve")
@@ -144,7 +144,7 @@ def fig1_synthetic(comp_m, comp_T, tens_m, tens_T):
         ax2.set_aspect("equal", adjustable="box")
         ax2.grid(True, alpha=0.25)
 
-    fig.suptitle(r"$H^1$ Meso-PINN vs reduced Meso-GT (held-out trajectories)", fontweight="bold", y=1.01)
+    fig.suptitle(r"Constrained $H^1$ surrogate vs reduced Meso-GT (held-out trajectories)", fontweight="bold", y=1.01)
     fig.tight_layout()
     save(fig, "fig1_synthetic_benchmark")
 

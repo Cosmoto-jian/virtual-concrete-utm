@@ -135,6 +135,16 @@ Legend: **pass** / **revised** / **not applicable** / **blocked**.
 - not applicable: 8  
 - blocked: 4 (C.1 author–year; C.7 pad-to-40; P.6 PDF compile; R.6 Zenodo)
 
-## Scientific blockers (unchanged; need experiments)
+## Scientific blockers
 
-See `REVIEW_ROUND3.md` remaining blockers: controlled \(K_m\) campaign; measured 3D meso-FEM timings; physically bounded UQ; envelope recalibration; richer Ablation C; no-smoother ablation; Vu vs cube cross-validation.
+**Reduced by computation (2026-12-21; Section `sec:newtrials`; frozen tables unchanged):**
+no-smoother \(\Kmcrit\) ablation; peak-aligned comparison; Ablation C with 20 draws;
+synthetic \(\Km\) recovery check; non-negative \(\Kmcrit\) screens (with \(n=5\) caveat);
+calibration-only envelope widen diagnostic; reduced-meso vs surrogate wall-clock.
+
+**Still laboratory / geometry-resolved (not claimed closed):**
+controlled-\(K_m\) campaign; measured 3D meso-FEM / ABAQUS timings; experimental
+cylinder-versus-cube snap-back cross-validation; envelope that reaches nominal
+\(90\%\) held-out coverage without held-out tuning.
+
+Do not declare CAS Zone 1.

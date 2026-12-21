@@ -1,0 +1,16 @@
+{
+  "mix": "F",
+  "K": 5,
+  "n_cal": 5,
+  "n_held": 41,
+  "base_cal_coverage": 0.69375,
+  "base_held_coverage": 0.7328506097560976,
+  "base_held_mean_width_MPa": 35.786875368773515,
+  "widen_factor_tuned_on_cal": 1.4,
+  "cal_coverage_after_widen": 0.915625,
+  "held_coverage_after_widen": 0.8942454268292683,
+  "held_mean_width_after_widen_MPa": 50.101625516282894,
+  "fid_held_pointwise": 0.7225609756097561,
+  "misses_nominal_90_after_widen": true,
+  "note": "Widen factor tuned on calibration curves only; held-out scored once."
+}

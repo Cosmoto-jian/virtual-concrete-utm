@@ -203,10 +203,29 @@ Held-out surrogate scores are held-out trajectories from the **same reduced gene
 6. Larger Vu sizes truncate near mid-peak: observed tangents are lower bounds and cannot confirm PINN critical values.
 7. ABAQUS hour-scale contrasts are literature estimates, not measured here.
 8. Do not declare the paper accepted or Zone-1 ready.
+9. New computational trials (2026-12-21) under `experiments/new_trials_20261221/` do **not** overwrite frozen weights or frozen tables; they are additional observations.
 
 ---
 
-## 12. Closure checklist for manuscript insertion
+## 12. New computational trials (observations only)
+
+Recorded under `experiments/new_trials_20261221/results/` (weights MD5 unchanged).
+
+| Trial | Observation |
+|---|---|
+| 1 No-smoother | \(H^1\) smooth MAPE \(7.89\%\) vs raw \(249\%\) vs \(C^0\) raw \(314\%\) on frozen Table E1 Meso-GT; \(H^1\) advantage survives without smoother, but raw \(\Kmcrit\) is not usable |
+| 2 Peak-aligned | Seed-consistent peak match: MAPE \(7.07\%\), \(R^2=0.932\) (frozen E1: \(7.89\%\), \(0.909\)); mean peak ratio \(1.000\) vs frozen \(1.053\) |
+| 3 Ablation C \(n=20\) | Machine RMSE not monotone in \(K\) (min at \(K=5\): \(9.68\pm0.77\) MPa); does not replace frozen 4-draw table |
+| 4 \(\Km\) recovery | Synthetic series ID: overall MAPE \(35.7\%\); best near \(600\) kN/mm (MAPE \(8.33\%\)); not measured press stiffness |
+| 5 Non-neg UQ | \(n=5\) members too few for percentile CI; two-sided lo negative on \(8/8\) grades; min–max covers GT on \(25\%\); one-sided \(+1.96s\) covers \(100\%\) |
+| 6 Envelope widen | Cal-only widen \(1.4\): held coverage \(0.894\) at width \(50.1\) MPa; still below nominal \(90\%\) |
+| 7 Timing | Meso \(16.7\pm0.2\) ms; surrogate \(0.297\pm0.044\) ms; ratio \(\approx56\); not ABAQUS |
+
+**Still laboratory-only:** controlled-\(K_m\) campaign; measured 3D meso-FEM timings; experimental cylinder-versus-cube snap-back cross-validation.
+
+---
+
+## 13. Closure checklist for manuscript insertion
 
 - [x] Assumptions listed  
 - [x] Coupling + snap-back stencil with units  
@@ -214,5 +233,6 @@ Held-out surrogate scores are held-out trajectories from the **same reduced gene
 - [x] Limiting cases stated without unverified claims  
 - [x] Notation non-collision  
 - [x] Evidence boundary  
+- [x] New trials separated from frozen tables; no Zone-1 claim  
 
 Manuscript theory sections must be rewritten from this note before prose polishing against the JMPS writing guide.

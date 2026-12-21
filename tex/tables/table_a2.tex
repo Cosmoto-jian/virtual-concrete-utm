@@ -1,15 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Ablation A --- Vu et al.\ (2020) cross-size blind generalization.}
+\caption{Cross-size blind transfer on Vu et~al.\ (2020) larger cylinders
+($110\times220$ and $160\times320$\,mm) on the laboratory LVDT axis.
+Calibration uses four $40$\,mm and two $70$\,mm records; the test set comprises
+the large-cylinder hold-outs.}
 \label{tab:ablationA_cross}
 \begin{tabular}{lrrrrrr}
 \toprule
 Model & RMSE (MPa) & $R^2$ & Peak err (\%) & Peak-strain err (\%) & UQ cov.\ (\%) & Thermo (\%) \\
 \midrule
 Analytical & 10.592 & 0.194 & 0.00 & 41.33 & --- & 0.00 \\
-Zero-Shot Meso-PINN & 14.037 & $-0.580$ & 26.38 & 22.04 & 2.52 & 0.00 \\
-Few-Shot Material-Only & 7.239 & 0.568 & 8.64 & 40.66 & 100.00 & 0.00 \\
-Few-Shot Machine-Coupled & \textbf{3.933} & \textbf{0.846} & \textbf{2.71} & \textbf{12.84} & \textbf{100.00} & \textbf{0.00} \\
+Zero-shot constrained surrogate & 14.037 & $-0.580$ & 26.38 & 22.04 & 2.52 & 0.00 \\
+Few-shot material-only & 7.239 & 0.568 & 8.64 & 40.66 & 100.00 & 0.00 \\
+Few-shot machine-coupled & 3.933 & 0.846 & 2.71 & 12.84 & 100.00 & 0.00 \\
 \bottomrule
 \end{tabular}
 \end{table}

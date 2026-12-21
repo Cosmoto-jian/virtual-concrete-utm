@@ -1,20 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Vu et al.\ (2020) empirical steepest post-peak tangent
+\caption{Vu et~al.\ (2020) empirical steepest post-peak tangent
 $K_{s,\mathrm{obs}}^{\mathrm{post}}=\max|\tfrac{A}{L}\tfrac{1}{1000}\tfrac{\Delta\sigma}{\Delta\varepsilon}|$
 versus an illustrative effective stiffness $K_m^{\mathrm{eff}}=600$\,kN/mm and
-$H^1$ surrogate $\bar{K}_{m,\mathrm{crit}}(f_c)$.
-$K_m^{\mathrm{eff}}=600$\,kN/mm is a comparison scale only (not a measured press
-stiffness). Vu et al.\ did not publish hydraulic-press $K_m$; this table is an
-empirical consistency cross-check. Larger Vu sizes truncate near mid-peak, so
-observed tangents are lower bounds and those rows cannot confirm the surrogate
-critical values. Controlled-stiffness reference remains the independent reduced
-Meso-GT solver (Tables~\ref{tab:E1}--\ref{tab:E2}), not laboratory $K_m$ and not
-3D meso-FEM.}
+the $H^1$ surrogate $\bar{K}_{m,\mathrm{crit}}(f_c)$.
+$K_m^{\mathrm{eff}}=600$\,kN/mm is a comparison scale only.
+Vu et~al.\ did not publish hydraulic-press $K_m$. Larger Vu sizes truncate near
+mid-peak, so observed tangents are lower bounds and those rows cannot confirm
+the surrogate critical values. Controlled-stiffness reference remains the
+independent reduced Meso-GT solver (Tables~\ref{tab:E1}--\ref{tab:E2}).}
 \label{tab:E3}
 \begin{tabular}{lrrrrr}
 \toprule
-Size & $n$ & Full soft.\ & $\langle K_{s,\mathrm{obs}}^{\mathrm{post}}\rangle$ & $\max K_{s,\mathrm{obs}}$ & $\langle\bar{K}_{m,\mathrm{crit}}^{\mathrm{PINN}}\rangle$ \\
+Size & $n$ & Full soft.\ & $\langle K_{s,\mathrm{obs}}^{\mathrm{post}}\rangle$ & $\max K_{s,\mathrm{obs}}$ & $\langle\bar{K}_{m,\mathrm{crit}}^{\mathrm{surr.}}\rangle$ \\
  & & & [kN/mm] & [kN/mm] & [kN/mm] \\
 \midrule
 $40\times80$ & 18 & 18/18 & 45.8 & 185.2 & 151.4 \\

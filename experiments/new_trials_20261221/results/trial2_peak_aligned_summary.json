@@ -1,0 +1,19 @@
+{
+  "elapsed_s": 3.7112506390003546,
+  "nominal_GT_frozen_Table_E1": {
+    "MAE": 63.56336385914096,
+    "MAPE": 7.888505049262528,
+    "R2": 0.9093860377947389,
+    "mean_peak_ratio_surr_over_GT": 1.0525486527680061,
+    "mean_Km_ratio_surr_over_GT": 1.071034553849159
+  },
+  "peak_aligned_GT_seed_consistent": {
+    "MAE": 68.57560680277916,
+    "MAPE": 7.069312230252822,
+    "R2": 0.9320105096607593,
+    "mean_peak_ratio_surr_over_GT": 1.000000003026896,
+    "mean_Km_ratio_surr_over_GT": 1.0205071613427785,
+    "mean_aligned_peak_abs_err_MPa": 3.3521929232449565e-07
+  },
+  "alignment": "seed-consistent calibrate_fcu_meso aiming at surrogate peak"
+}

@@ -1,0 +1,26 @@
+{
+  "H1_smooth": {
+    "MAE_kN_per_mm": 63.56336385914096,
+    "MAPE_pct": 7.888505049262528,
+    "R2": 0.9093860377947389
+  },
+  "H1_raw_no_smoother": {
+    "MAE_kN_per_mm": 2685.19649697269,
+    "MAPE_pct": 249.19476747649247,
+    "R2": -85.82465390322623
+  },
+  "C0_smooth": {
+    "MAE_kN_per_mm": 891.583422587617,
+    "MAPE_pct": 86.35992963275217,
+    "R2": -8.200013520179628
+  },
+  "C0_raw_no_smoother": {
+    "MAE_kN_per_mm": 3536.522443145016,
+    "MAPE_pct": 314.35715984422905,
+    "R2": -161.75094679417882
+  },
+  "H1_advantage_smooth_vs_C0_MAPE": 78.47142458348964,
+  "H1_advantage_raw_vs_C0_MAPE": 65.16239236773657,
+  "H1_advantage_survives_without_smoother": true,
+  "note": "Meso-GT K_m,crit taken from frozen parity_Km_crit.csv (Table E1). smoother=False disables fixed 2-pass 3-point post-peak filter."
+}

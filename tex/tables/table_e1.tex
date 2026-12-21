@@ -1,18 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Critical frame stiffness parity on GB/T $150$\,mm cubes
-($H^1$ constrained meso surrogate).
+\caption{Critical frame stiffness parity on GB/T $150$\,mm cubes.
 Surrogate $\bar{K}_{m,\mathrm{crit}}$ versus independent reduced Meso-GT
 (fresh teacher run; identical forward stencil; seed~42; not experimental $K_m$).
 Meso-GT peaks lie below the nominal target grade; surrogate peaks match the
 target. The $95\%$ column is the one-sided screen
-$\bar{K}_{m,\mathrm{crit}}+1.96\,s$ (population std over five members); the
-two-sided interval is not physically bounded below when $s$ exceeds the mean.}
+$\bar{K}_{m,\mathrm{crit}}+1.96\,s$ (population standard deviation over five
+members); the two-sided interval is not physically bounded below when $s$ exceeds
+the mean.}
 \label{tab:E1}
 \begin{tabular}{rrrrrr}
 \toprule
-$f_c$ [MPa] & $\bar{K}_{m,\mathrm{crit}}^{\mathrm{PINN}}$ & $K_{m,\mathrm{crit}}^{95\%}$ & $K_{m,\mathrm{crit}}^{\mathrm{Meso\text{-}GT}}$ & Abs.\ err.\ & Ratio \\
- & [kN/mm] & [kN/mm] & [kN/mm] & [kN/mm] & PINN/GT \\
+$f_c$ [MPa] & $\bar{K}_{m,\mathrm{crit}}^{\mathrm{surr.}}$ & $K_{m,\mathrm{crit}}^{95\%}$ & $K_{m,\mathrm{crit}}^{\mathrm{Meso\text{-}GT}}$ & Abs.\ err.\ & Ratio \\
+ & [kN/mm] & [kN/mm] & [kN/mm] & [kN/mm] & surr./GT \\
 \midrule
 25 & 837.2 & 2319.2 & 655.6 & 181.5 & 1.28 \\
 30 & 930.3 & 2640.9 & 793.4 & 137.0 & 1.17 \\

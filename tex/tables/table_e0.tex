@@ -1,9 +1,11 @@
 \begin{table}[t]
 \centering
-\caption{$C^0$ stress-only vs $H^1$ Sobolev-regularized Meso-PINN for snap-back
-indices (identical forward stencil; seed 42; independent \emph{reduced} Meso-GT
-solver --- not laboratory $K_m$).
-Thermodynamic violation rate is architectural ($0.00\%$ on held-out + 56 sweep points).}
+\caption{$C^0$ stress-only versus $H^1$ Sobolev-regularised constrained surrogate
+for snap-back indices (identical forward stencil; seed~42; independent reduced
+Meso-GT solver, not laboratory $K_m$).
+Thermodynamic-violation rate is architectural ($0.00\%$ on held-out trajectories
+and 56 sweep points). Tension held-out scores are unchanged because tension
+Sobolev weights are zero.}
 \label{tab:E0}
 \begin{tabular}{lrr}
 \toprule
@@ -16,8 +18,8 @@ Thermo.\ violation (held-out + 56 sweeps) & $0.00\%$ & $0.00\%$ \\
 $K_{m,\mathrm{crit}}$ MAE [kN/mm] & $3480.2$ & $63.6$ \\
 $K_{m,\mathrm{crit}}$ MAPE [\%] & $309.1$ & $7.89$ \\
 $K_{m,\mathrm{crit}}$ $R^2$ & $-156.82$ & $0.909$ \\
-PINN-boundary straddling Acc.\ (mean) & $0.50$ & $0.95$ \\
-PINN-boundary $95\%$ UQ FSR & $0.00$ & $0.00$ \\
+Surrogate-boundary straddling Acc.\ (mean) & $0.50$ & $0.95$ \\
+Surrogate-boundary $95\%$ UQ FSR & $0.00$ & $0.00$ \\
 \bottomrule
 \end{tabular}
 \end{table}

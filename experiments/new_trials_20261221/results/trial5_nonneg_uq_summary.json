@@ -1,0 +1,9 @@
+{
+  "n_grades": 8,
+  "fraction_two_sided_lo_negative": 1.0,
+  "coverage_gt_in_member_minmax": 0.25,
+  "coverage_gt_le_one_sided_95": 1.0,
+  "coverage_gt_le_member_max": 1.0,
+  "mean_width_minmax": 3394.5087654061713,
+  "note": "Five members are too few for a stable percentile confidence interval; member min\u2013max and one-sided +1.96s are reported as computational alternatives that stay non-negative when members are non-negative."
+}
