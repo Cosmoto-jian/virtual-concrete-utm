@@ -11,13 +11,20 @@ Browser Virtual Universal Testing Machine (Three.js / React) with a frozen
 
 ```bash
 npm install
-npm test      # 35/35
+npm test      # 43/43
 npm run build
 npm run dev   # Vite app
 ```
 
+**Refinements (this branch):** mix-proportion → `f_c` input (UCI Yeh, held-out metrics in UI),
+Vu cylinder geometry presets, explicit LVDT vs frame-compliance displacement split, and live
+`Π = K_m/K_{m,crit}` snap-back indicator. Frozen weights MD5 unchanged.
+
+Standalone Chinese HTML showcase: [`../demo/index.html`](../demo/index.html).
+
 Studio-white publication captures: `?bg=white&clean=1`  
-Scripts: `node scripts/capture-fig0-white.mjs` (requires `vite preview`).
+Scripts: `node scripts/capture-fig0-white.mjs` (requires `vite preview`).  
+Mix predictor export: `python3 scripts/mix_strength/fit_yeh_mix_predictor.py`.
 
 ## Python reproduction (research/)
 

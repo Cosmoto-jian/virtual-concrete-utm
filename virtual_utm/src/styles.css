@@ -140,6 +140,34 @@ button.on, .seg button.on { background: #12405e; border-color: var(--accent); co
 .ai-status strong { color: #d5dee8; font-weight: 600; }
 .ai-status strong.ok { color: #7cf0a8; }
 .ai-status strong.bad { color: #ef4c4c; }
+.mix-panel {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0f1419;
+}
+.mix-panel label { font-size: 12px; }
+.recoil-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 48px;
+  z-index: 5;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(180, 40, 30, 0.88);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  animation: recoilPulse 1.2s ease-in-out infinite;
+}
+@keyframes recoilPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
 .tooltbl { width: 100%; border-collapse: collapse; font-size: 12px; }
 .tooltbl th, .tooltbl td { text-align: left; padding: 3px; border-bottom: 1px solid var(--line); }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 20; padding: 16px; }

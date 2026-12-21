@@ -15,7 +15,14 @@ export type TestMode = 'compression' | 'tension'
 
 export type FrameId = 'yaw2000' | 'yaw3000' | 'utm300'
 
+/** Legacy GB/T cube edge lengths. */
 export type CubeSizeMm = 100 | 150 | 200
+
+/**
+ * Characteristic specimen size [mm]: cube edge or cylinder diameter.
+ * Includes Vu (2020) cylinder diameters 40 / 70 / 110 / 160.
+ */
+export type SpecimenSizeMm = number
 
 export type SpecimenKind =
   | 'cube'
@@ -82,7 +89,7 @@ export interface FrameSpec {
 export interface MaterialState {
   grade: GradeId
   model: ModelId
-  sizeMm: CubeSizeMm
+  sizeMm: SpecimenSizeMm
   friction: number
   seed: number
   specimenKind: SpecimenKind
@@ -104,6 +111,8 @@ export interface MaterialState {
   nu0: number
   Ec: number
   confinement: number
+  /** Optional explicit cube/cylinder strength override from mix predictor [MPa]. */
+  fcOverrideMPa?: number | null
 }
 
 export interface ConstitutiveMemory {
@@ -164,7 +173,7 @@ export interface TelemetrySample {
 export interface GroupSpecimen {
   id: number
   grade: GradeId
-  sizeMm: CubeSizeMm
+  sizeMm: SpecimenSizeMm
   seed: number
   friction: number
   peakLoadKN: number

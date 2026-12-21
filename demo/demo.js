@@ -489,12 +489,15 @@
     const axialDisp = state.epsGauge * spec.Lg;
     const nu = poissonNu();
     const latStrain = nu * state.epsGauge;
+    // Display amplification so sub-millimetre LVDT motion is visible on canvas.
+    const peakEps = Math.max(spec.epsC0, 1e-6);
+    const visualTravel = Math.min(h * 0.12, (state.epsGauge / peakEps) * h * 0.1 + axialDisp * 40);
 
     const specPixelH = kind === 'cube' ? h * 0.14 : h * 0.22;
     const specPixelW =
       kind === 'cube' ? specPixelH : specPixelH * (state.config.sizeMm / state.config.heightMm);
 
-    const upperPlatenY = lowerPlatenY - specPixelH - axialDisp * (specPixelH / Math.max(spec.Lg, 1)) * 8;
+    const upperPlatenY = lowerPlatenY - specPixelH - visualTravel;
 
     ctx.fillStyle = '#707980';
     ctx.fillRect(cx - w * 0.18, lowerPlatenY, w * 0.36, 10);
@@ -518,8 +521,8 @@
 
     const sx = cx - specPixelW / 2;
     const sy = upperPlatenY + 10;
-    const sw = specPixelW * (1 + latStrain * 12);
-    const sh = specPixelH * (1 - state.epsGauge * 18);
+    const sw = specPixelW * (1 + latStrain * 40);
+    const sh = Math.max(12, specPixelH - visualTravel * 0.85);
 
     ctx.fillStyle = `rgb(${160 - damage * 40}, ${165 - damage * 30}, ${170 - damage * 25})`;
     if (kind === 'cube') {

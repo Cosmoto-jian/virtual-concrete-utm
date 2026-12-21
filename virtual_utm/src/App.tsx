@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CompressionMachine } from './physics/engine'
 import { exportTelemetryCsv, parseOverlayCsv, rmseAgainstOverlay, type OverlayPoint } from './physics/csv'
 import { convertMeasured, evaluateGroup } from './physics/groupEval'
+import { GEOMETRY_PRESET_IDS, GEOMETRY_PRESETS, type GeometryPresetId } from './physics/geometry'
 import { FRAMES, FRAME_IDS, GRADES, GRADE_IDS, standardStressRate } from './physics/grades'
 import { PRESET_PROGRAMS } from './physics/program'
 import type {
   ConstitutiveEngineId,
   ControlMode,
-  CubeSizeMm,
   FrameId,
   GradeId,
   GroupSpecimen,
@@ -16,10 +16,18 @@ import type {
   OperatorMode,
   Sim2RealModeId,
   SpecimenKind,
+  SpecimenSizeMm,
   TestMode,
 } from './physics/types'
 import { DICT, type Lang } from './i18n'
 import { createRunner, loadProgram, startProgram, tickProgram } from './sim/runner'
+import {
+  DEFAULT_MIX,
+  mixPredictorMeta,
+  nearestGradeId,
+  predictMixStrength,
+  type MixProportionInput,
+} from './sim/mixStrength'
 import { getOverlay, overlayPoints } from './sim/sim2realCalibrator'
 import { MachineScene, type CameraPreset } from './three/machineScene'
 import { drawPlot, overlaySeries } from './ui/plots'
@@ -84,6 +92,12 @@ export default function App() {
   const [loadOffset, setLoadOffset] = useState(0)
   const [dispOffset, setDispOffset] = useState(0)
   const [showRaw, setShowRaw] = useState(true)
+  const [inputMode, setInputMode] = useState<'direct' | 'mix'>('direct')
+  const [mix, setMix] = useState<MixProportionInput>(DEFAULT_MIX)
+  const [mixModel, setMixModel] = useState<'random_forest_compact' | 'ridge'>('random_forest_compact')
+  const [geometryId, setGeometryId] = useState<GeometryPresetId>('cube_150')
+  const mixMeta = useMemo(() => mixPredictorMeta(), [])
+  const mixPred = useMemo(() => predictMixStrength(mix, mixModel), [mix, mixModel])
   const t = DICT[lang]
   const machine = machineRef.current
   const snap = machine.snapshot()
@@ -329,7 +343,7 @@ export default function App() {
   const applySetup = (partial: {
     grade?: GradeId
     model?: ModelId
-    sizeMm?: CubeSizeMm
+    sizeMm?: SpecimenSizeMm
     friction?: number
     seed?: number
     testMode?: TestMode
@@ -342,6 +356,8 @@ export default function App() {
     phiAgg?: number
     alphaItz?: number
     sim2realMode?: Sim2RealModeId
+    heightMm?: number
+    fcOverrideMPa?: number | null
   }) => {
     const grade = partial.grade ?? machine.config.grade
     machine.configure(
@@ -358,6 +374,24 @@ export default function App() {
       lastTestModeRef.current = mode
       syncProgramForMode(mode)
     }
+  }
+
+  const applyGeometry = (id: GeometryPresetId) => {
+    setGeometryId(id)
+    const g = GEOMETRY_PRESETS[id]
+    applySetup({
+      specimenKind: g.kind,
+      sizeMm: g.sizeMm,
+      heightMm: g.heightMm,
+      testMode: 'compression',
+      control: machine.config.control === 'cmod' ? 'crosshead' : machine.config.control,
+    })
+  }
+
+  const applyMixPrediction = () => {
+    const pred = predictMixStrength(mix, mixModel)
+    const grade = nearestGradeId(pred.fcMPa)
+    applySetup({ grade, fcOverrideMPa: pred.fcMPa })
   }
 
   // Catch machine.configure() calls outside React (e.g. automation / __cubeSim) and frame-driven mode flips.
@@ -493,7 +527,11 @@ export default function App() {
           <div className="three" ref={hostRef} />
           <div className="vp-top">
             <span>{snap.material.grade}</span>
-            <span>{snap.config.sizeMm} mm</span>
+            <span>
+              {snap.config.specimenKind === 'cylinder' ? 'Ø' : ''}
+              {snap.config.sizeMm}
+              {snap.config.heightMm ? `×${snap.config.heightMm}` : ''} mm
+            </span>
             <span>μ={snap.config.friction.toFixed(2)}</span>
             <span>
               {snap.config.testMode === 'tension' ? t.tension : t.compression} ·{' '}
@@ -505,6 +543,11 @@ export default function App() {
                     ? t.extensometerCtrl
                     : t.cmodCtrl}
               {snap.config.constitutiveEngine === 'meso_pinn' ? ` · ${t.enginePinnBadge}` : ''}
+            </span>
+            <span>
+              Π=
+              {Number.isFinite(snap.stability.pi) ? snap.stability.pi.toFixed(2) : '∞'}
+              {snap.stability.elasticRecoilRisk || snap.snapBack ? ` · ${t.recoilWarn}` : ''}
             </span>
             <span>{failureLabel}</span>
           </div>
@@ -519,6 +562,12 @@ export default function App() {
             </button>
           </div>
           {!snap.doorClosed && <div className="alarm-banner">{t.doorOpenWarn}</div>}
+          {(snap.stability.elasticRecoilRisk || snap.snapBack) && (
+            <div className="recoil-banner">
+              {t.recoilWarn} · Π={Number.isFinite(snap.stability.pi) ? snap.stability.pi.toFixed(2) : '∞'} · Km,crit=
+              {snap.stability.KmCrit.toFixed(1)} kN/mm
+            </div>
+          )}
           <div className="vp-legend">
             {(
               [
@@ -541,7 +590,14 @@ export default function App() {
             <Dro label={t.peakLoad} value={snap.peakLoadKN.toFixed(2)} unit="kN" />
             <Dro label={t.stress} value={shownStress.toFixed(2)} unit="MPa" />
             <Dro label={t.epsGauge} value={(snap.epsGauge * 1e6).toFixed(0)} unit="με" />
-            <Dro label={t.crosshead} value={(snap.crossheadMm - 8 + dispOffset).toFixed(3)} unit="mm" />
+            <Dro label={t.crossheadTrue} value={(snap.displacement.crossheadMm - 8 + dispOffset).toFixed(3)} unit="mm" />
+            <Dro label={t.lvdtDisp} value={snap.displacement.specimenLvdtMm.toFixed(3)} unit="mm" />
+            <Dro label={t.frameComp} value={snap.displacement.frameComplianceMm.toFixed(3)} unit="mm" />
+            <Dro
+              label={t.piRatio}
+              value={Number.isFinite(snap.stability.pi) ? snap.stability.pi.toFixed(2) : '∞'}
+              unit=""
+            />
             <Dro label={t.disp} value={(snap.dispMm + dispOffset).toFixed(3)} unit="mm" />
             <Dro label={t.damage} value={snap.damage.toFixed(3)} unit="" />
             <Dro label={t.ae} value={snap.aeEnergy.toFixed(2)} unit="" />
@@ -594,13 +650,85 @@ export default function App() {
                 </select>
               </label>
               <label>
-                {t.grade}
-                <select value={machine.config.grade} onChange={(e) => applySetup({ grade: e.target.value as GradeId })}>
-                  {GRADE_IDS.map((id) => (
-                    <option key={id}>{id}</option>
-                  ))}
+                {t.inputMode}
+                <select
+                  value={inputMode}
+                  onChange={(e) => {
+                    const mode = e.target.value as 'direct' | 'mix'
+                    setInputMode(mode)
+                    if (mode === 'direct') applySetup({ fcOverrideMPa: null })
+                  }}
+                >
+                  <option value="direct">{t.inputDirect}</option>
+                  <option value="mix">{t.inputMix}</option>
                 </select>
               </label>
+              {inputMode === 'direct' ? (
+                <label>
+                  {t.grade}
+                  <select
+                    value={machine.config.grade}
+                    onChange={(e) => applySetup({ grade: e.target.value as GradeId, fcOverrideMPa: null })}
+                  >
+                    {GRADE_IDS.map((id) => (
+                      <option key={id}>{id}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <div className="mix-panel">
+                  <label>
+                    模型
+                    <select
+                      value={mixModel}
+                      onChange={(e) => setMixModel(e.target.value as 'random_forest_compact' | 'ridge')}
+                    >
+                      <option value="random_forest_compact">随机森林（紧凑导出）</option>
+                      <option value="ridge">Ridge</option>
+                    </select>
+                  </label>
+                  {(
+                    [
+                      ['cement', '水泥'],
+                      ['slag', '矿渣'],
+                      ['flyAsh', '粉煤灰'],
+                      ['water', '水'],
+                      ['superplasticizer', '减水剂'],
+                      ['coarseAgg', '粗骨料'],
+                      ['fineAgg', '细骨料'],
+                      ['ageDays', '龄期 (天)'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        type="number"
+                        step={key === 'ageDays' ? 1 : 1}
+                        value={mix[key]}
+                        onChange={(e) => setMix({ ...mix, [key]: Number(e.target.value) })}
+                      />
+                    </label>
+                  ))}
+                  <div className="ai-status">
+                    <div>
+                      {t.mixPredict}: <strong>{mixPred.fcMPa.toFixed(2)} MPa</strong>
+                    </div>
+                    <div>
+                      {t.mixMetrics}: RMSE {mixPred.heldOut.RMSE.toFixed(2)} · MAE {mixPred.heldOut.MAE.toFixed(2)} ·
+                      R² {mixPred.heldOut.R2.toFixed(3)} · MAPE {mixPred.heldOut.MAPE_pct.toFixed(1)}%
+                    </div>
+                    <div className="muted">
+                      {lang === 'zh' ? mixPred.scopeNoteZh : mixPred.scopeNoteEn}
+                      {mixModel === 'random_forest_compact'
+                        ? ` · 研究参考 RF500 R²=${Number(mixMeta.studyReferenceRf500?.R2 ?? 0).toFixed(3)}`
+                        : ''}
+                    </div>
+                  </div>
+                  <button type="button" onClick={applyMixPrediction}>
+                    {t.mixApply}
+                  </button>
+                </div>
+              )}
               <label>
                 {t.constitutiveEngine}
                 <select
@@ -686,13 +814,23 @@ export default function App() {
                 </select>
               </label>
               <label>
+                {t.geometryPreset}
+                <select value={geometryId} onChange={(e) => applyGeometry(e.target.value as GeometryPresetId)}>
+                  {GEOMETRY_PRESET_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {lang === 'zh' ? GEOMETRY_PRESETS[id].labelZh : GEOMETRY_PRESETS[id].labelEn}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 {t.specimen}
                 <select
                   value={machine.config.specimenKind}
                   onChange={(e) => applySetup({ specimenKind: e.target.value as SpecimenKind })}
                 >
                   <option value="cube">Cube 100/150/200</option>
-                  <option value="cylinder">Ø150×300 cylinder</option>
+                  <option value="cylinder">Cylinder (incl. Vu sizes)</option>
                   <option value="prism">150×150×300 prism</option>
                   <option value="dogbone">Dog-bone</option>
                   <option value="glued_prism">Glued end-plate prism</option>
@@ -703,10 +841,14 @@ export default function App() {
                 {t.size}
                 <select
                   value={machine.config.sizeMm}
-                  onChange={(e) => applySetup({ sizeMm: Number(e.target.value) as CubeSizeMm })}
+                  onChange={(e) => applySetup({ sizeMm: Number(e.target.value) })}
                 >
+                  <option value={40}>Ø40 (Vu)</option>
+                  <option value={70}>Ø70 (Vu)</option>
                   <option value={100}>100 mm</option>
+                  <option value={110}>Ø110 (Vu)</option>
                   <option value={150}>150 mm</option>
+                  <option value={160}>Ø160 (Vu)</option>
                   <option value={200}>200 mm</option>
                 </select>
               </label>

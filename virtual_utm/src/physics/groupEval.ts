@@ -1,5 +1,5 @@
 import { sizeConversionFactor } from './specimen'
-import type { CubeSizeMm, GradeId, GroupEvaluation } from './types'
+import type { GradeId, GroupEvaluation, SpecimenSizeMm } from './types'
 import { round1 } from './types'
 
 /**
@@ -8,7 +8,7 @@ import { round1 } from './types'
  */
 export function evaluateGroup(
   measuredOrConverted: number[],
-  sizeMm: CubeSizeMm = 150,
+  sizeMm: SpecimenSizeMm = 150,
   grade: GradeId = 'C30',
   alreadyConverted = true,
 ): GroupEvaluation {
@@ -85,6 +85,6 @@ export function evaluateGroup(
   }
 }
 
-export function convertMeasured(measuredMPa: number, sizeMm: CubeSizeMm, grade: GradeId): number {
+export function convertMeasured(measuredMPa: number, sizeMm: SpecimenSizeMm, grade: GradeId): number {
   return round1(measuredMPa * sizeConversionFactor(sizeMm, grade))
 }

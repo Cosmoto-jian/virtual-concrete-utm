@@ -21,6 +21,7 @@ import {
   seatingMaterialStrain,
   volumetricStrain,
 } from './specimen'
+import { displacementSplit, estimateStability, type DisplacementSplit, type StabilityState } from './stability'
 import { MesoPinnEnsemble, physicsScales } from '../sim/aiSurrogate'
 import { apparentStrain, getAdapter, wrapWithSim2Real } from '../sim/sim2realCalibrator'
 import type {
@@ -28,7 +29,6 @@ import type {
   ConstitutiveEngineId,
   ConstitutiveMemory,
   ControlMode,
-  CubeSizeMm,
   FailureMode,
   FrameId,
   GradeId,
@@ -38,6 +38,7 @@ import type {
   OperatorMode,
   Sim2RealModeId,
   SpecimenKind,
+  SpecimenSizeMm,
   TelemetrySample,
   TestMode,
 } from './types'
@@ -46,7 +47,7 @@ import { clamp, loadFromStress, specimenAreaMm2, stressFromLoad } from './types'
 export interface MachineConfig {
   grade: GradeId
   model: ModelId
-  sizeMm: CubeSizeMm
+  sizeMm: SpecimenSizeMm
   friction: number
   seed: number
   control: ControlMode
@@ -69,6 +70,10 @@ export interface MachineConfig {
   alphaItz: number
   /** Phase-3 Sim-to-Real calibration mode (AI only). */
   sim2realMode: Sim2RealModeId
+  /** Optional specimen height [mm] (Vu cylinders etc.). */
+  heightMm?: number
+  /** Optional mix-predicted / user compressive strength override [MPa]. */
+  fcOverrideMPa?: number | null
 }
 
 export interface MachineSnapshot {
@@ -121,6 +126,10 @@ export interface MachineSnapshot {
   sigmaLow: number
   sigmaHigh: number
   sim2realRmse: number | null
+  /** LVDT vs crosshead displacement split (frame compliance explicit). */
+  displacement: DisplacementSplit
+  /** Snap-back stability Π = K_m / K_m,crit. */
+  stability: StabilityState
 }
 
 const CONTACT_GAP_MM = 8
@@ -201,6 +210,8 @@ export class CompressionMachine {
       phiAgg: 0.35,
       alphaItz: 0.65,
       sim2realMode: 'zero_shot',
+      heightMm: undefined,
+      fcOverrideMPa: null,
       ...config,
     }
     if (config?.capacityKN == null) this.config.capacityKN = FRAMES[this.config.frameId].capacityKN
@@ -272,6 +283,21 @@ export class CompressionMachine {
       sigmaLow: this.sigmaLow,
       sigmaHigh: this.sigmaHigh,
       sim2realRmse: this.sim2realRmse,
+      displacement: displacementSplit({
+        epsGauge: this.epsGauge,
+        gaugeLengthMm: this.gaugeLength(),
+        loadKN: this.loadKN,
+        KmKNmm: this.config.KmKNmm,
+        crossheadMm: this.crossheadMm,
+      }),
+      stability: estimateStability({
+        history: this.history,
+        material: this.material,
+        KmKNmm: this.config.KmKNmm,
+        sizeMm: this.config.sizeMm,
+        specimenKind: this.config.specimenKind,
+        tension,
+      }),
     }
   }
 
@@ -308,7 +334,9 @@ export class CompressionMachine {
       partial.testMode ||
       partial.constitutiveEngine ||
       partial.phiAgg != null ||
-      partial.alphaItz != null
+      partial.alphaItz != null ||
+      partial.heightMm != null ||
+      partial.fcOverrideMPa !== undefined
     ) {
       this.swapSpecimen(partial.seed ?? this.config.seed)
     }
@@ -762,9 +790,13 @@ export class CompressionMachine {
   private applyPinn(eps: number, tension: boolean): void {
     const grade = GRADES[this.config.grade]
     const mode = tension ? 'tension' : 'compression'
+    const fcu =
+      this.config.fcOverrideMPa != null && this.config.fcOverrideMPa > 0
+        ? this.config.fcOverrideMPa
+        : grade.fcuMean
     const input = {
       mode: mode as 'compression' | 'tension',
-      fcu: grade.fcuMean,
+      fcu,
       Lmm: this.config.sizeMm,
       mu: this.config.friction,
       phiAgg: this.config.phiAgg,
@@ -939,7 +971,7 @@ export function measuredStrength(machine: CompressionMachine): number {
   return machine.peakStressMPa
 }
 
-export function previewPeakLoad(grade: GradeId, sizeMm: CubeSizeMm, kind: SpecimenKind = 'cube'): number {
+export function previewPeakLoad(grade: GradeId, sizeMm: SpecimenSizeMm, kind: SpecimenKind = 'cube'): number {
   const f = kind === 'cube' ? GRADES[grade].fcuMean : GRADES[grade].fcMean
   return loadFromStress(f, sizeMm, kind)
 }

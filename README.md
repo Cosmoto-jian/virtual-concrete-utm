@@ -21,16 +21,33 @@ applications (snap-back stability; few-shot Virtual Monte Carlo $f_{ck}$).
 ├── README.md
 ├── .gitignore
 ├── FINAL_FREEZE_MANIFEST.md
+├── demo/                 # Standalone Chinese HTML dynamic showcase (open index.html)
 ├── virtual_utm/          # Simulator + Python research stack
 ├── tex/                  # Elsevier elsarticle manuscript + figures/tables
-└── datasets/             # Vu 2020, Marcos-Meson 2021, synthetic Meso-GT
+└── datasets/             # Vu 2020, Marcos-Meson 2021, UCI Yeh, synthetic Meso-GT
 ```
 
 | Component | Contents |
 | --- | --- |
+| `demo/` | Self-contained **虚拟混凝土试验机** HTML showcase ([`demo/index.html`](./demo/index.html)) |
 | `virtual_utm/` | React/Three.js UTM, frozen `surrogateWeights.json`, Phase 2–5 Python |
 | `tex/` | `main.tex`, `references.bib`, 12 tables, 8 figure folders (PNG/PDF/SVG) |
 | `datasets/` | Real lab curves + synthetic benchmarks + `DATA_MANIFEST.md` |
+
+### Dynamic HTML showcase
+
+Open locally (no build step):
+
+```bash
+# from repo root — use a static server if fetch of yehMixPredictor.json is blocked by file://
+python3 -m http.server 8765 --directory demo
+# then visit http://localhost:8765/
+```
+
+Or open `demo/index.html` directly in a browser. The mix→f_c path uses the UCI Yeh
+predictor with **held-out metrics disclosed in the UI**; it maps mix + age to scalar
+`f_c` only and does **not** claim the virtual machine reproduces a real UTM across
+arbitrary mixes.
 
 ## Architecture (one glance)
 

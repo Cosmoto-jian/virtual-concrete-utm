@@ -124,6 +124,19 @@ const zh = {
   incomplete: '未满组',
   helpBody:
     '选择压缩或拉伸模式与机架（YAW-2000D / YAW-3000D / UTM-300T）→ 关闭防护门 → 接触试件 → 清零 → 选择力控 / 作动器位移 / 引伸计 / CMOD 闭环 → 循环启动。力控在峰值后脆性失稳；软机架作动器位移控可出现 snap-back；CMOD 可稳定测出高强混凝土与拉伸峰后。立方体表观强度高于棱柱体 fc，来自端面摩擦环箍效应。',
+  inputMode: '强度输入方式',
+  inputDirect: '直接强度等级',
+  inputMix: '配合比 → f_c（Yeh）',
+  mixPredict: '预测抗压强度',
+  mixApply: '应用预测 f_c',
+  mixMetrics: '留出检验指标',
+  mixScope: '范围说明',
+  geometryPreset: '几何预设',
+  piRatio: '稳定性比 Π = Km/Km,crit',
+  recoilWarn: '弹性回弹风险（Km < Km,crit）',
+  lvdtDisp: '试件 LVDT 缩短',
+  frameComp: '机架柔度位移',
+  crossheadTrue: '横梁总位移',
 }
 
 const en: typeof zh = {
@@ -250,6 +263,19 @@ const en: typeof zh = {
   incomplete: 'Incomplete',
   helpBody:
     'Choose compression or tension and a frame (YAW-2000D / YAW-3000D / UTM-300T), close the guard, seat the specimen, zero, then select force / crosshead / extensometer / CMOD control and cycle-start. Force control snap-throughs after peak; a soft frame under crosshead control can snap-back; CMOD stabilises high-strength and tensile post-peak. Cube apparent strength exceeds prism fc due to end-friction confinement.',
+  inputMode: 'Strength input',
+  inputDirect: 'Direct grade',
+  inputMix: 'Mix → f_c (Yeh)',
+  mixPredict: 'Predicted f_c',
+  mixApply: 'Apply predicted f_c',
+  mixMetrics: 'Held-out metrics',
+  mixScope: 'Scope',
+  geometryPreset: 'Geometry preset',
+  piRatio: 'Stability Π = Km/Km,crit',
+  recoilWarn: 'Elastic recoil risk (Km < Km,crit)',
+  lvdtDisp: 'Specimen LVDT shortening',
+  frameComp: 'Frame compliance',
+  crossheadTrue: 'Crosshead travel',
 }
 
 export const DICT = { zh, en }

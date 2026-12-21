@@ -1,5 +1,12 @@
 import { GRADES } from './grades'
-import type { CubeSizeMm, FailureMode, GradeId, MaterialState, ModelId, SpecimenKind } from './types'
+import type {
+  FailureMode,
+  GradeId,
+  MaterialState,
+  ModelId,
+  SpecimenKind,
+  SpecimenSizeMm,
+} from './types'
 import { clamp } from './types'
 
 /** Mulberry32 — deterministic specimen heterogeneity. */
@@ -54,15 +61,17 @@ export function failureModeFromFriction(mu: number, damage: number, tension = fa
   return mu < 0.12 ? 'splitting' : 'hourglass'
 }
 
-/** GB/T 50081 size conversion: measured × factor → 150 mm equivalent. */
-export function sizeConversionFactor(sizeMm: CubeSizeMm, grade: GradeId): number {
+/** GB/T 50081 size conversion: measured × factor → 150 mm equivalent (cubes only). */
+export function sizeConversionFactor(sizeMm: SpecimenSizeMm, grade: GradeId): number {
+  void grade
   if (sizeMm === 150) return 1
   if (sizeMm === 100) return 0.95
-  void grade
-  return 1.05
+  if (sizeMm === 200) return 1.05
+  // Non-standard / cylinder diameters: no GB/T cube conversion.
+  return 1
 }
 
-export function sizeStrengthFactor(sizeMm: CubeSizeMm): number {
+export function sizeStrengthFactor(sizeMm: SpecimenSizeMm): number {
   if (sizeMm === 100) return 1 / 0.95
   if (sizeMm === 200) return 1 / 1.05
   return 1
@@ -74,51 +83,106 @@ export function heterogeneityFactor(seed: number): number {
   return clamp(1 + 0.028 * z, 0.92, 1.08)
 }
 
-export function aspectRatioFor(kind: SpecimenKind): number {
+export function aspectRatioFor(kind: SpecimenKind, heightMm?: number, sizeMm?: number): number {
+  if (heightMm != null && sizeMm != null && sizeMm > 0) return heightMm / sizeMm
   if (kind === 'cylinder' || kind === 'prism') return 2
   if (kind === 'dogbone') return 2.5
   if (kind === 'rilem_notched') return 4
   return 1
 }
 
-export function gaugeLengthMm(kind: SpecimenKind, sizeMm: number): number {
+export function gaugeLengthMm(kind: SpecimenKind, sizeMm: number, heightMm?: number): number {
   if (kind === 'dogbone') return 80
   if (kind === 'rilem_notched') return sizeMm * 0.5
   if (kind === 'glued_prism') return sizeMm * 1.5
-  if (kind === 'cylinder' || kind === 'prism') return sizeMm * 2 * 0.5
+  if (kind === 'cylinder' || kind === 'prism') {
+    const H = heightMm ?? sizeMm * 2
+    return H * 0.5
+  }
   return sizeMm
+}
+
+/**
+ * Approximate ACI/GB elastic modulus from mean compressive strength [MPa].
+ * Used when mix-predicted f_c overrides the discrete grade table.
+ */
+export function estimateEcFromFc(fcMPa: number): number {
+  return clamp(4700 * Math.sqrt(Math.max(fcMPa, 1)), 18000, 45000)
 }
 
 export function buildMaterial(options: {
   grade: GradeId
   model: ModelId
-  sizeMm: CubeSizeMm
+  sizeMm: SpecimenSizeMm
   friction: number
   seed: number
   specimenKind?: SpecimenKind
+  /** Optional cylinder/cube height [mm]; defaults from aspect ratio. */
+  heightMm?: number
+  /**
+   * Optional laboratory compressive strength override [MPa] (e.g. Yeh mix predictor).
+   * Treated as structural cube/cylinder strength before confinement split.
+   */
+  fcOverrideMPa?: number | null
 }): MaterialState {
   const spec = GRADES[options.grade]
   const kind = options.specimenKind ?? 'cube'
-  const aspect = aspectRatioFor(kind)
+  const aspect = aspectRatioFor(kind, options.heightMm, options.sizeMm)
   const hetero = heterogeneityFactor(options.seed)
-  // Intrinsic uniaxial prism strength — constitutive law basis.
-  const fc = spec.fcMean * hetero
   const dryRatio = spec.fcuMean / spec.fcMean
+
+  let fc: number
+  let Ec: number
+  let epsC0: number
+  let alphaD: number
+  let ft: number
+  let Gf: number
+  let nu0: number
+
+  if (options.fcOverrideMPa != null && options.fcOverrideMPa > 0) {
+    // Override is interpreted as measured cube/cylinder strength; strip confinement
+    // to recover an intrinsic uniaxial prism-like peak for the constitutive law.
+    const confGuess =
+      kind === 'cube'
+        ? confinementFactor(options.friction, aspect, dryRatio)
+        : confinementFactor(options.friction * 0.35, aspect, Math.min(1.15, dryRatio))
+    const sizeF = kind === 'cube' ? sizeStrengthFactor(options.sizeMm) : 1
+    const structural = options.fcOverrideMPa * hetero
+    fc = structural / Math.max(confGuess * sizeF, 1e-6)
+    Ec = estimateEcFromFc(fc)
+    // Guo-like peak strain band ~1600–2200 με rising with strength
+    epsC0 = clamp(0.0016 + 0.000012 * fc, 0.0015, 0.0024)
+    alphaD = clamp(0.4 + 0.04 * fc, 0.4, 4.5)
+    ft = 0.09 * fc * (0.97 + 0.06 * createRng(options.seed ^ 0xabc)())
+    Gf = clamp(0.05 + 0.0015 * fc, 0.05, 0.2)
+    nu0 = fc >= 60 ? 0.18 : 0.2
+  } else {
+    fc = spec.fcMean * hetero
+    Ec = spec.Ec
+    const rng0 = createRng(options.seed ^ 0x51f15e)
+    epsC0 = spec.epsC0 * (0.99 + 0.02 * rng0())
+    alphaD = spec.alphaD
+    ft = spec.ftMean * (0.97 + 0.06 * createRng(options.seed ^ 0xabc)())
+    Gf = spec.Gf
+    nu0 = spec.nu0
+  }
+
   const conf =
     kind === 'cube'
       ? confinementFactor(options.friction, aspect, dryRatio)
       : confinementFactor(options.friction * 0.35, aspect, Math.min(1.15, dryRatio))
   const sizeF = kind === 'cube' ? sizeStrengthFactor(options.sizeMm) : 1
-  // Structural peak as measured by the load cell on this specimen geometry.
   const fPeak = fc * conf * sizeF
-  const ft = spec.ftMean * (0.97 + 0.06 * createRng(options.seed ^ 0xabc)())
 
   const rng = createRng(options.seed ^ 0x51f15e)
-  const epsC0 = spec.epsC0 * (0.99 + 0.02 * rng())
-  // αa from prism fc so Ec and εc0 stay consistent for every grade including C80.
-  const alphaA = clamp((spec.Ec * epsC0) / fc, 1.05, 2.55)
-  const Lg = gaugeLengthMm(kind, options.sizeMm)
-  const epsT0 = ft / spec.Ec
+  if (options.fcOverrideMPa == null) {
+    void rng
+  } else {
+    epsC0 *= 0.99 + 0.02 * rng()
+  }
+  const alphaA = clamp((Ec * epsC0) / fc, 1.05, 2.55)
+  const Lg = gaugeLengthMm(kind, options.sizeMm, options.heightMm)
+  const epsT0 = ft / Ec
 
   return {
     grade: options.grade,
@@ -133,14 +197,15 @@ export function buildMaterial(options: {
     ft,
     epsC0,
     epsT0,
-    Gf: spec.Gf,
+    Gf,
     Lg,
-    E0: spec.Ec,
+    E0: Ec,
     alphaA,
-    alphaD: spec.alphaD,
-    nu0: spec.nu0,
-    Ec: spec.Ec,
+    alphaD,
+    nu0,
+    Ec,
     confinement: conf,
+    fcOverrideMPa: options.fcOverrideMPa ?? null,
   }
 }
 
