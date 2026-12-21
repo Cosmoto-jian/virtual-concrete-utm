@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>虚拟混凝土试验机动态演示</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%234a525a' width='32' height='32'/><rect fill='%239aa3ab' x='10' y='8' width='12' height='16'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>虚拟混凝土试验机动态演示</h1>
+      <p class="subtitle">Virtual UTM · Guo-like σ–ε + series spring K<sub>m</sub> · 仅供教学演示</p>
+      <span class="status-pill" id="statusPill">STANDBY</span>
+    </header>
+
+    <div class="snap-banner" id="snapBanner" role="alert">
+      <strong>Π &lt; 1</strong>
+      <span>机架刚度不足，试件可能出现回跳失稳（snap-back）。降低 K<sub>m</sub> 或观察峰后软化段。</span>
+    </div>
+
+    <main class="layout">
+      <section class="machine-panel">
+        <header>UTM Frame · Crosshead DC</header>
+        <div class="machine-canvas-wrap">
+          <canvas id="machineCanvas" aria-label="虚拟试验机示意图"></canvas>
+        </div>
+        <div class="machine-readouts">
+          <div class="readout">
+            <div class="label">σ</div>
+            <div>
+              <span class="value" id="roStress">0.00</span><span class="unit">MPa</span>
+            </div>
+          </div>
+          <div class="readout">
+            <div class="label">F</div>
+            <div>
+              <span class="value" id="roLoad">0.0</span><span class="unit">kN</span>
+            </div>
+          </div>
+          <div class="readout">
+            <div class="label">ε (LVDT)</div>
+            <div>
+              <span class="value" id="roEps">0</span><span class="unit">με</span>
+            </div>
+          </div>
+          <div class="readout">
+            <div class="label">Π</div>
+            <div>
+              <span class="value" id="roPi">∞</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="side-panel">
+        <section class="panel-block">
+          <h2>材料与试件 <span class="en">Material</span></h2>
+          <div class="mode-toggle">
+            <button type="button" class="active" data-mode="mix">配合比 → f<sub>c</sub></button>
+            <button type="button" data-mode="direct">直接强度参数</button>
+          </div>
+
+          <div id="mixPanel">
+            <div class="field-grid">
+              <label>水泥 cement<input type="number" id="mixCement" value="350" min="0" step="1" /> kg/m³</label>
+              <label>矿渣 slag<input type="number" id="mixSlag" value="0" min="0" step="1" /></label>
+              <label>粉煤灰 fly ash<input type="number" id="mixFlyAsh" value="0" min="0" step="1" /></label>
+              <label>水 water<input type="number" id="mixWater" value="180" min="0" step="1" /></label>
+              <label>减水剂 SP<input type="number" id="mixSp" value="0" min="0" step="0.1" /></label>
+              <label>粗骨料 coarse<input type="number" id="mixCoarse" value="1000" min="0" step="1" /></label>
+              <label>细骨料 fine<input type="number" id="mixFine" value="800" min="0" step="1" /></label>
+              <label>龄期 age<input type="number" id="mixAge" value="28" min="1" step="1" /> d</label>
+            </div>
+            <div class="transport" style="margin-top: 0.65rem">
+              <button type="button" class="primary" id="btnPredict">预测 f<sub>c</sub></button>
+              <span id="mixFcResult" style="font-family: var(--font-en); font-size: 0.85rem">—</span>
+            </div>
+            <div class="metrics-row" id="metricsMix"></div>
+            <p class="scope-note">
+              Yeh (1998) UCI 配合比数据集留一分组验证指标；输出仅为标量抗压强度 f<sub>c</sub>，不生成全过程应力-应变曲线。
+            </p>
+          </div>
+
+          <div id="directPanel" class="hidden">
+            <div class="field-grid">
+              <label class="full">
+                等级预设
+                <select id="gradePreset">
+                  <option value="C20">C20</option>
+                  <option value="C30" selected>C30</option>
+                  <option value="C40">C40</option>
+                  <option value="C50">C50</option>
+                  <option value="C60">C60</option>
+                  <option value="C80">C80</option>
+                </select>
+              </label>
+              <label class="full">
+                f<sub>c</sub> (MPa)
+                <input type="range" id="fcDirect" min="15" max="95" step="0.5" value="37.2" />
+              </label>
+            </div>
+          </div>
+
+          <label class="full" style="display: block; margin-top: 0.65rem; font-size: 0.72rem; color: var(--text-muted)">
+            试件几何
+            <select id="specimen" style="width: 100%; margin-top: 0.25rem">
+              <optgroup label="立方体 GB/T">
+                <option value="cube-100">100 × 100 × 100 mm</option>
+                <option value="cube-150" selected>150 × 150 × 150 mm</option>
+                <option value="cube-200">200 × 200 × 200 mm</option>
+              </optgroup>
+              <optgroup label="圆柱 Vu (示意)">
+                <option value="cyl-40x80">φ40 × 80 mm</option>
+                <option value="cyl-70x140">φ70 × 140 mm</option>
+                <option value="cyl-110x220">φ110 × 220 mm</option>
+                <option value="cyl-160x320">φ160 × 320 mm</option>
+              </optgroup>
+            </select>
+          </label>
+        </section>
+
+        <section class="panel-block">
+          <h2>机架与加载 <span class="en">Frame &amp; control</span></h2>
+          <div class="field-grid">
+            <label>K<sub>m</sub> (kN/mm)<input type="number" id="km" value="280" min="20" max="2000" step="10" /></label>
+            <label>摩擦 μ<input type="number" id="mu" value="0.4" min="0" max="0.6" step="0.02" /></label>
+            <label class="full">
+              十字头位移速率 (mm/min)
+              <input type="number" id="dispRate" value="0.6" min="0.05" max="5" step="0.05" />
+            </label>
+            <label class="full" style="color: var(--text-muted); font-size: 0.68rem">
+              加载模式：十字头位移控制 (crosshead DC)，δ<sub>crosshead</sub> = L·ε + F/K<sub>m</sub>
+            </label>
+          </div>
+          <div class="transport" style="margin-top: 0.75rem">
+            <button type="button" class="primary" id="btnPlay">播放</button>
+            <button type="button" id="btnPause" disabled>暂停</button>
+            <button type="button" id="btnReset">复位</button>
+            <button type="button" id="btnStep">单步</button>
+            <label>速度 <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1" /></label>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2>实时曲线 <span class="en">Charts</span></h2>
+          <div class="charts-grid">
+            <div class="chart-cell">
+              <div class="chart-title">Stress–Strain (LVDT ε vs crosshead ε)</div>
+              <canvas id="chartSS" width="400" height="140"></canvas>
+            </div>
+            <div class="chart-cell">
+              <div class="chart-title">Load–Displacement</div>
+              <canvas id="chartLD" width="400" height="140"></canvas>
+            </div>
+            <div class="chart-cell">
+              <div class="chart-title">Tangent K<sub>s</sub> &amp; Π</div>
+              <canvas id="chartStiff" width="400" height="140"></canvas>
+            </div>
+            <div class="chart-cell">
+              <div class="chart-title">Damage evolution</div>
+              <canvas id="chartDmg" width="400" height="140"></canvas>
+            </div>
+          </div>
+          <div class="footer-actions" style="margin-top: 0.65rem">
+            <button type="button" id="btnExport">导出当前曲线 CSV</button>
+          </div>
+        </section>
+
+        <section class="panel-block limitations">
+          <h2>说明与局限 <span class="en">Limitations</span></h2>
+          <ul>
+            <li>本页为浏览器端简化演示，<strong>不声称</strong>进入 Sim-to-Real「Zone-1」或复现某台具体真实试验机的位移/力曲线。</li>
+            <li>配合比预测仅基于 Yeh 公开数据的留一验证（ridge / 可选 RF）；指标反映标量 f<sub>c</sub> 回归，不代表现场质检精度。</li>
+            <li>本构采用 GB 50010 过镇海型归一化上升/下降段 + 机架串联弹簧；Π 由峰后曲线前向差分估计 K<sub>m,crit</sub>。</li>
+            <li>Vu 圆柱尺寸选项用于几何与面积约化展示；与立方体尺寸效应处理为<strong>示意性</strong>，非标准试验报告。</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <script src="./demo.js" defer></script>
+  </body>
+</html>
